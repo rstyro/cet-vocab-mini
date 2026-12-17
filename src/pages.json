@@ -1,0 +1,128 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^wd-(.*)": "@wot-ui/ui/components/wd-$1/wd-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/tab-bar/index/index",
+      "name": "index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "词汇速认"
+      }
+    },
+    {
+      "path": "pages/study/study",
+      "name": "study",
+      "style": {
+        "navigationBarTitleText": "词汇速认"
+      }
+    },
+    {
+      "path": "pages/quiz/quiz",
+      "name": "quiz",
+      "style": {
+        "navigationBarTitleText": "小测"
+      }
+    },
+    {
+      "path": "pages/wrong/wrong",
+      "name": "wrong",
+      "style": {
+        "navigationBarTitleText": "错词本"
+      }
+    },
+    {
+      "path": "pages/listen/listen",
+      "name": "listen",
+      "style": {
+        "navigationBarTitleText": "听词连播"
+      }
+    },
+    {
+      "path": "pages/share/share",
+      "name": "share",
+      "style": {
+        "navigationBarTitleText": "分享卡片"
+      }
+    },
+    {
+      "path": "pages/tab-bar/me/me",
+      "name": "me",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "词汇速认",
+    "navigationBarBackgroundColor": "#F6F5F1",
+    "backgroundColor": "#F6F5F1"
+  },
+  "tabBar": {
+    "color": "#909399",
+    "selectedColor": "#1B5E4B",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/tab-bar/index/index",
+        "iconPath": "static/images/tabbar/home.png",
+        "selectedIconPath": "static/images/tabbar/home-active.png",
+        "text": "学习"
+      },
+      {
+        "pagePath": "pages/tab-bar/me/me",
+        "iconPath": "static/images/tabbar/me.png",
+        "selectedIconPath": "static/images/tabbar/me-active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "subPackages": [
+    {
+      "root": "audio-1",
+      "name": "audio-1",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-2",
+      "name": "audio-2",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-3",
+      "name": "audio-3",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-4",
+      "name": "audio-4",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-5",
+      "name": "audio-5",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-6",
+      "name": "audio-6",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-7",
+      "name": "audio-7",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    },
+    {
+      "root": "audio-8",
+      "name": "audio-8",
+      "pages": [{ "path": "pages/probe", "style": { "navigationBarTitleText": "音频分包" } }]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.json",
+  "compilerOptions": {
+    "sourceMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "lib": ["esnext", "dom"],
+    "allowJs": true,
+    "checkJs": false,
+    "resolveJsonModule": true,
+    "ignoreDeprecations": "5.0",
+    "importsNotUsedAsValues": "remove",
+    "types": ["@dcloudio/types", "vite/client", "node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.tsx",
+    "src/**/*.vue",
+    "tests/**/*.ts",
+    "vitest.config.ts"
+  ]
+}
