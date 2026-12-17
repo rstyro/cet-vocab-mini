@@ -18,7 +18,7 @@
         <template v-if="isSpell">
           <text class="prompt-hint">听发音，结合释义拼出单词</text>
           <view class="play spell-play" @tap="speak">
-            <text class="play-icon">🔊</text>
+            <image class="play-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
             <text class="play-text">{{ playing ? '正在播放' : '点击播放' }}</text>
           </view>
           <text v-if="spellGloss" class="spell-gloss">{{ spellGloss }}</text>
@@ -26,7 +26,7 @@
         <template v-else-if="current && current.type === 'listen'">
           <text class="prompt-hint">听发音，选出正确的中文意思</text>
           <view class="play" @tap="speak">
-            <text class="play-icon">🔊</text>
+            <image class="play-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
             <text class="play-text">{{ playing ? '正在播放' : '点击播放' }}</text>
           </view>
         </template>
@@ -84,7 +84,11 @@
 
     <!-- 成绩 -->
     <view v-else-if="finished && total > 0" class="done">
-      <text class="done-emoji">{{ accuracy >= 80 ? '🎯' : '📌' }}</text>
+      <image
+        class="done-emoji"
+        :src="accuracy >= 80 ? '/static/images/icons/check.png' : '/static/images/icons/pencil.png'"
+        mode="aspectFit"
+      />
       <text class="done-title">正确率 {{ accuracy }}%</text>
       <text class="done-sub"
         >答对 {{ correctCount }} / {{ answered }} · 用时 {{ durationText }}</text
@@ -113,7 +117,11 @@
 
     <!-- 词太少 -->
     <view v-else class="empty">
-      <text class="empty-emoji">{{ isSpell ? '✍️' : '🌱' }}</text>
+      <image
+        class="empty-emoji"
+        :src="isSpell ? '/static/images/icons/pencil.png' : '/static/images/icons/ear.png'"
+        mode="aspectFit"
+      />
       <text class="empty-title">{{ isSpell ? '先学几个词再来听写' : '先学几个词再来测' }}</text>
       <text class="empty-sub">{{
         isSpell
@@ -497,7 +505,8 @@ onUnload(() => {
   padding: 28rpx 72rpx;
 }
 .play-icon {
-  font-size: 64rpx;
+  width: 60rpx;
+  height: 60rpx;
 }
 .play-text {
   font-size: 22rpx;
@@ -644,7 +653,8 @@ onUnload(() => {
   padding: 100rpx 32rpx 60rpx;
 }
 .done-emoji {
-  font-size: 88rpx;
+  width: 92rpx;
+  height: 92rpx;
 }
 .done-title {
   margin-top: 20rpx;
@@ -731,7 +741,8 @@ onUnload(() => {
   padding: 0 64rpx 120rpx;
 }
 .empty-emoji {
-  font-size: 80rpx;
+  width: 84rpx;
+  height: 84rpx;
 }
 .empty-title {
   font-size: 36rpx;

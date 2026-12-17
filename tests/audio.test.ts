@@ -121,13 +121,11 @@ describe('小程序播放路径', () => {
     1
   ]
 
-  function stubMiniProgram(hasLocalFile: boolean) {
-    const copyFileSync = vi.fn()
-    const accessSync = vi.fn(() => {
-      if (!hasLocalFile) throw new Error('ENOENT')
-    })
+  function stubMiniProgram() {
     const ctx = {
       src: '',
+      volume: 0,
+      loop: true,
       obeyMuteSwitch: true,
       playbackRate: 1,
       onEnded: vi.fn(),
@@ -136,44 +134,34 @@ describe('小程序播放路径', () => {
       play: vi.fn(),
       destroy: vi.fn()
     }
+    const loadSubpackage = vi.fn((opts: { name: string; success: () => void }) =>
+      opts.success()
+    )
     vi.stubGlobal('uni', {
       getStorageSync: () => '',
       setStorageSync: vi.fn(),
       removeStorageSync: vi.fn(),
       createInnerAudioContext: () => ctx
     })
-    vi.stubGlobal('wx', {
-      loadSubpackage: vi.fn((opts: { name: string; success: () => void }) => opts.success()),
-      env: { USER_DATA_PATH: 'wxfile://usr' },
-      getFileSystemManager: () => ({ accessSync, copyFileSync })
-    })
-    return { ctx, copyFileSync, accessSync }
+    vi.stubGlobal('wx', { loadSubpackage })
+    return { ctx, loadSubpackage }
   }
 
-  it('先把分包音频复制到用户目录再播放，同一文件只复制一次', async () => {
-    const { ctx, copyFileSync } = stubMiniProgram(false)
+  it('加载分包后直接播放分包 static/audio 下的代码包路径，并拉满音量', async () => {
+    const { ctx, loadSubpackage } = stubMiniProgram()
     const { playWord } = await loadAudio()
 
     await playWord(row)
-    expect(copyFileSync).toHaveBeenCalledWith(
-      '/audio-1/assets/absolute.mp3',
-      'wxfile://usr/cet4-absolute.mp3'
+    expect(loadSubpackage).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'audio-1' })
     )
-    expect(ctx.src).toBe('wxfile://usr/cet4-absolute.mp3')
+    expect(ctx.src).toBe('/audio-1/static/audio/absolute.mp3')
+    expect(ctx.volume).toBe(1)
+    expect(ctx.loop).toBe(false)
     expect(ctx.play).toHaveBeenCalledTimes(1)
 
-    await playWord(row)
-    expect(copyFileSync).toHaveBeenCalledTimes(1)
+    await playWord(['ability', 'əˈbɪləti', 'n. 能力', 1, 'ability.mp3', 1])
+    expect(ctx.src).toBe('/audio-1/static/audio/ability.mp3')
     expect(ctx.play).toHaveBeenCalledTimes(2)
-  })
-
-  it('用户目录已有音频时直接播放，不重复复制', async () => {
-    const { ctx, copyFileSync } = stubMiniProgram(true)
-    const { playWord } = await loadAudio()
-
-    await playWord(row)
-    expect(copyFileSync).not.toHaveBeenCalled()
-    expect(ctx.src).toBe('wxfile://usr/cet4-absolute.mp3')
-    expect(ctx.play).toHaveBeenCalledTimes(1)
   })
 })

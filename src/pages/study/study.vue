@@ -10,7 +10,6 @@
         </view>
         <view class="bar-right">
           <text class="bar-btn" :class="{ disabled: !history.length }" @tap="undo">撤销</text>
-          <button class="bar-share" open-type="share">分享</button>
         </view>
       </view>
 
@@ -32,7 +31,7 @@
             <text class="word">{{ current.row[0] }}</text>
             <view class="phon-row">
               <text class="phon">/{{ normalizePhon(current.row[1]) }}/</text>
-              <text class="speaker">🔊</text>
+              <image class="speaker" src="/static/images/icons/play.png" mode="aspectFit" />
             </view>
           </view>
 
@@ -77,7 +76,11 @@
 
     <!-- 结算 -->
     <view v-else class="done">
-      <text class="done-emoji">{{ doneEmoji }}</text>
+      <image
+        class="done-emoji"
+        :src="hasTask ? '/static/images/icons/check.png' : '/static/images/icons/book.png'"
+        mode="aspectFit"
+      />
       <text class="done-title">{{ doneTitle }}</text>
       <text class="done-sub">{{ doneSub }}</text>
 
@@ -216,7 +219,6 @@ const doneTitle = computed(() => {
   if (source.value === 'wrong') return '错词过完了'
   return source.value === 'review' ? '复习完成' : '今日完成'
 })
-const doneEmoji = computed(() => (hasTask.value ? '🎉' : '☕️'))
 const shareTitle = computed(() => {
   if (finished.value && hasTask.value) {
     return `我在词汇速认学完了 ${stat.value.newDone + stat.value.reviewDone} 个四级词`
@@ -437,20 +439,6 @@ onUnload(() => {
   align-items: center;
   gap: 16rpx;
 }
-.bar-share {
-  margin: 0;
-  padding: 8rpx 22rpx;
-  height: auto;
-  line-height: 1.4;
-  font-size: 24rpx;
-  color: #1b5e4b;
-  background: #fff;
-  border: 1rpx solid #d9ddd9;
-  border-radius: 999rpx;
-}
-.bar-share::after {
-  border: none;
-}
 .bar-mid {
   display: flex;
   align-items: center;
@@ -559,7 +547,8 @@ onUnload(() => {
   color: #8a9298;
 }
 .speaker {
-  font-size: 30rpx;
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .audio-row {
@@ -692,7 +681,8 @@ onUnload(() => {
   padding: 120rpx 40rpx 60rpx;
 }
 .done-emoji {
-  font-size: 88rpx;
+  width: 96rpx;
+  height: 96rpx;
 }
 .done-title {
   margin-top: 24rpx;

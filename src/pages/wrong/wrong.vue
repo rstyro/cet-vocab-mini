@@ -4,7 +4,6 @@
       <view class="head-top">
         <text class="head-btn" @tap="back">‹ 返回</text>
         <text class="head-title">错词本</text>
-        <button class="head-share" open-type="share">分享</button>
       </view>
       <text class="head-num">{{ count }}<text class="head-unit"> 个词答过「不认识」</text></text>
       <text class="head-sub">答对一次就从这里移出，不用手动整理</text>
@@ -29,7 +28,7 @@
     </view>
 
     <view v-else class="empty">
-      <text class="empty-emoji">🌿</text>
+      <image class="empty-emoji" src="/static/images/icons/book.png" mode="aspectFit" />
       <text class="empty-title">错词本是空的</text>
       <text class="empty-sub">答「不认识」的词会自动记到这里，答对一次就移出</text>
       <view class="empty-btn" @tap="goStudy">去学今天的词</view>
@@ -138,20 +137,6 @@ onUnload(() => {
 .head-btn.ghost {
   opacity: 0;
 }
-.head-share {
-  margin: 0;
-  padding: 8rpx 22rpx;
-  height: auto;
-  line-height: 1.4;
-  font-size: 22rpx;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1rpx solid rgba(255, 255, 255, 0.28);
-  border-radius: 999rpx;
-}
-.head-share::after {
-  border: none;
-}
 .head-title {
   font-size: 30rpx;
   font-weight: 600;
@@ -250,7 +235,8 @@ onUnload(() => {
   padding: 80rpx 60rpx;
 }
 .empty-emoji {
-  font-size: 80rpx;
+  width: 84rpx;
+  height: 84rpx;
 }
 .empty-title {
   font-size: 34rpx;

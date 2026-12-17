@@ -1,10 +1,9 @@
 <template>
   <view class="page">
-    <view class="hero">
+    <view class="hero" :style="{ paddingTop: heroPadTop ? heroPadTop + 'px' : undefined }">
       <view class="hero-top">
         <text class="brand">词汇速认</text>
         <text class="brand-sub">CET-4 · {{ view.total }} 词</text>
-        <button class="hero-share" open-type="share">分享</button>
       </view>
 
       <view class="progress-card">
@@ -80,32 +79,32 @@
       <!-- 快捷入口 -->
       <view class="quick">
         <view class="q-item" @tap="goQuiz">
-          <text class="q-icon">🎧</text>
+          <image class="q-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
           <text class="q-title">听音辨词</text>
           <text class="q-sub">10 题</text>
         </view>
         <view class="q-item" @tap="goSpell">
-          <text class="q-icon">✍️</text>
+          <image class="q-icon" src="/static/images/icons/pencil.png" mode="aspectFit" />
           <text class="q-title">听写拼写</text>
           <text class="q-sub">拼 10 词</text>
         </view>
         <view class="q-item" :class="{ off: !listenN }" @tap="goListen">
-          <text class="q-icon">🔊</text>
+          <image class="q-icon" src="/static/images/icons/play.png" mode="aspectFit" />
           <text class="q-title">听词连播</text>
           <text class="q-sub">{{ listenN ? `${listenN} 词` : '暂无词' }}</text>
         </view>
         <view class="q-item" :class="{ off: !view.due }" @tap="goReview">
-          <text class="q-icon">🔁</text>
+          <image class="q-icon" src="/static/images/icons/review.png" mode="aspectFit" />
           <text class="q-title">只复习</text>
           <text class="q-sub">{{ view.due ? `${view.due} 个到期` : '暂无到期' }}</text>
         </view>
         <view class="q-item" :class="{ off: !wrongN }" @tap="goWrong">
-          <text class="q-icon">📕</text>
+          <image class="q-icon" src="/static/images/icons/book.png" mode="aspectFit" />
           <text class="q-title">错词本</text>
           <text class="q-sub">{{ wrongN ? `${wrongN} 个词` : '还没有错词' }}</text>
         </view>
         <view class="q-item" @tap="goShare">
-          <text class="q-icon">🖼️</text>
+          <image class="q-icon" src="/static/images/icons/image.png" mode="aspectFit" />
           <text class="q-title">分享卡片</text>
           <text class="q-sub">打卡 / 单词</text>
         </view>
@@ -262,6 +261,30 @@ const view = planView
 const stats = statsView
 const wrongN = wrongCount
 const listenN = computed(() => buildListenList().length)
+
+/** 自定义导航栏整体下移到胶囊按钮下方（H5 没有胶囊，保持默认间距） */
+const heroPadTop = ref(0)
+function readCapsule() {
+  try {
+    const getMenu = (
+      uni as unknown as {
+        getMenuButtonBoundingClientRect?: () => {
+          top?: number
+          bottom?: number
+          height?: number
+        } | null
+      }
+    ).getMenuButtonBoundingClientRect
+    if (typeof getMenu !== 'function') return
+    const menu = getMenu.call(uni)
+    if (!menu) return
+    const bottom = menu.bottom ?? (menu.top !== undefined && menu.height ? menu.top + menu.height : 0)
+    if (bottom > 0) heroPadTop.value = Math.max(0, bottom + 8)
+  } catch {
+    heroPadTop.value = 0
+  }
+}
+readCapsule()
 const shareTitle = computed(() => {
   const v = view.value
   if (v.learned > 0) {
@@ -426,6 +449,7 @@ function goWrong() {
 }
 
 onShow(() => {
+  readCapsule()
   refreshPlan()
   refreshStats()
 })
@@ -461,20 +485,6 @@ onHide(() => {
   display: flex;
   align-items: center;
   gap: 16rpx;
-}
-.hero-share {
-  margin: 0 0 0 auto;
-  padding: 8rpx 24rpx;
-  height: auto;
-  line-height: 1.4;
-  font-size: 22rpx;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1rpx solid rgba(255, 255, 255, 0.28);
-  border-radius: 999rpx;
-}
-.hero-share::after {
-  border: none;
 }
 .brand {
   font-size: 42rpx;
@@ -702,7 +712,9 @@ onHide(() => {
   opacity: 0.6;
 }
 .q-icon {
-  font-size: 34rpx;
+  width: 52rpx;
+  height: 52rpx;
+  margin-bottom: 4rpx;
 }
 .q-title {
   font-size: 24rpx;

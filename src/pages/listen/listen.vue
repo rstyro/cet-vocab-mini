@@ -3,11 +3,10 @@
     <view class="bar">
       <text class="bar-btn" @tap="leave">‹ 返回</text>
       <text class="bar-title">听词连播</text>
-      <button class="bar-share" open-type="share">分享</button>
     </view>
 
     <view v-if="!total" class="empty">
-      <text class="empty-emoji">🎧</text>
+      <image class="empty-emoji" src="/static/images/icons/ear.png" mode="aspectFit" />
       <text class="empty-title">今天还没有要听的词</text>
       <text class="empty-sub">先去学几个词，或者等复习词到期再来</text>
       <view class="btn primary" @tap="goStudy">去学习</view>
@@ -246,21 +245,6 @@ onUnload(() => {
   font-weight: 600;
   color: #20262b;
 }
-.bar-share {
-  margin: 0;
-  padding: 8rpx 22rpx;
-  height: auto;
-  line-height: 1.4;
-  font-size: 24rpx;
-  color: #1b5e4b;
-  background: #fff;
-  border: 1rpx solid #d9ddd9;
-  border-radius: 999rpx;
-}
-.bar-share::after {
-  border: none;
-}
-
 .player {
   flex: 1;
   padding: 16rpx 32rpx 40rpx;
@@ -459,7 +443,8 @@ onUnload(() => {
   padding: 0 64rpx 120rpx;
 }
 .empty-emoji {
-  font-size: 80rpx;
+  width: 84rpx;
+  height: 84rpx;
 }
 .empty-title {
   font-size: 36rpx;

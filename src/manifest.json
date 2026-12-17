@@ -1,8 +1,8 @@
 {
-  "name": "词汇速认",
+  "name": "英语词汇速记",
   /* 替换为你自己的 uni-app appid（HBuilderX 可直接重新获取） */
-  "appid": "__UNI__0000000",
-  "description": "CET-4 词汇速认小程序：4450 词闪卡 + 静态音频",
+  "appid": "__UNI__1BF8AF7",
+  "description": "CET-4 英语词汇速记小程序：4450 词闪卡 + 静态音频",
   "versionName": "1.0.0",
   "versionCode": "100",
   "transformPx": false,

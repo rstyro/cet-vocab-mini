@@ -4,49 +4,45 @@ import fs from "node:fs";
 import nodePath from "node:path";
 
 /**
- * 把 src/audio-1 … src/audio-8 里的 mp3 原样搬进产物的 audio-N/assets/。
- * uni 编译器只处理被页面引用的资源，不会把分包目录下的二进制文件复制过去，
- * 这里自己补一步，保证 8 个音频分包在微信开发者工具里真实存在。
+ * 兜底同步分包音频：
+ * 正式构建时 uni-app 会自动复制 subPackages.root 下的 static/**，
+ * 但 dev 监听模式对新增/移动后的 static 目录不一定及时复制，导致开发者工具里
+ * 出现 readFile:fail no such file or directory /audio-N/static/audio/xxx.mp3。
  */
-const AUDIO_PACKAGE_COUNT = 8;
-
-function copyAudioPackages() {
-  const outDir =
-    process.env.UNI_OUTPUT_DIR || nodePath.resolve(process.cwd(), "dist/build/mp-weixin");
-  let total = 0;
-  for (let i = 1; i <= AUDIO_PACKAGE_COUNT; i++) {
-    const from = nodePath.resolve(process.cwd(), `src/audio-${i}/assets`);
-    if (!fs.existsSync(from)) continue;
-    const to = nodePath.join(outDir, `audio-${i}`, "assets");
-    fs.mkdirSync(to, { recursive: true });
-    const files = fs.readdirSync(from);
-    for (const name of files) {
-      const src = nodePath.join(from, name);
-      const dst = nodePath.join(to, name);
-      const srcStat = fs.statSync(src);
-      if (fs.existsSync(dst) && fs.statSync(dst).size === srcStat.size) continue;
-      fs.copyFileSync(src, dst);
+function syncAudioStaticPlugin() {
+  const AUDIO_PACKAGE_COUNT = 8;
+  let outDir = "";
+  function sync() {
+    if (!outDir || !outDir.includes("mp-weixin")) return;
+    for (let i = 1; i <= AUDIO_PACKAGE_COUNT; i++) {
+      const from = nodePath.resolve(process.cwd(), `src/audio-${i}/static/audio`);
+      if (!fs.existsSync(from)) continue;
+      const to = nodePath.join(outDir, `audio-${i}`, "static", "audio");
+      fs.mkdirSync(to, { recursive: true });
+      for (const name of fs.readdirSync(from)) {
+        const src = nodePath.join(from, name);
+        const dst = nodePath.join(to, name);
+        if (fs.existsSync(dst) && fs.statSync(dst).size === fs.statSync(src).size) continue;
+        fs.copyFileSync(src, dst);
+      }
     }
-    total += files.length;
   }
-  console.log(`[copy-audio] ${total} 个 mp3 -> ${outDir}`);
-}
-
-function audioSubpackagePlugin() {
   return {
-    name: "uni-copy-audio-subpackages",
-    apply: "build" as const,
+    name: "uni-sync-audio-static",
+    configResolved(config: any) {
+      outDir = nodePath.resolve(config.root, config.build.outDir);
+    },
     buildStart() {
-      copyAudioPackages();
+      sync();
     },
     closeBundle() {
-      copyAudioPackages();
+      sync();
     },
   };
 }
 
 /**
- * H5 本地预览时把 /audio-N/assets/xxx.mp3 映射到 src/audio-N/assets/xxx.mp3，
+ * H5 本地预览时把 /audio-N/static/audio/xxx.mp3 映射到 src/audio-N/static/audio/xxx.mp3，
  * 否则开发服务器会回退成 index.html，浏览器音频报 NotSupportedError。
  */
 function audioDevServerPlugin() {
@@ -56,9 +52,9 @@ function audioDevServerPlugin() {
     configureServer(server: any) {
       server.middlewares.use((req: any, res: any, next: () => void) => {
         const pathname = decodeURIComponent((req.url || "").split("?")[0]);
-        const matched = /^\/audio-(\d+)\/assets\/([^/]+)$/.exec(pathname);
+        const matched = /^\/audio-(\d+)\/static\/audio\/([^/]+)$/.exec(pathname);
         if (!matched) return next();
-        const root = nodePath.resolve(process.cwd(), `src/audio-${matched[1]}`, "assets");
+        const root = nodePath.resolve(process.cwd(), `src/audio-${matched[1]}`, "static/audio");
         const file = nodePath.resolve(root, matched[2]);
         if (
           !file.startsWith(root + nodePath.sep) ||
@@ -102,7 +98,7 @@ export default async ({ mode }: { mode: string }) => {
   return defineConfig({
     plugins: [
       uni(),
-      audioSubpackagePlugin(),
+      syncAudioStaticPlugin(),
       audioDevServerPlugin(),
       AutoImport({
         imports: [

@@ -7,7 +7,7 @@
 新增或修改任何页面（`src/pages/**/*.vue`）时，必须同时满足以下要求：
 
 1. **声明分享钩子**：从 `@dcloudio/uni-app` 显式导入并调用 `onShareAppMessage`（转发给好友）和 `onShareTimeline`（分享到朋友圈）。两者都要返回适合当前页面内容的中文 `title`；带状态参数的页面在 `path` / `query` 中保留参数。
-2. **提供可见分享入口**：页面内必须有用户能直接点到的分享方式，例如 `<button open-type="share">` 按钮，或跳转到分享卡片页 `pages/share/share` 的入口。不允许只依赖右上角菜单里的默认转发。
+2. **不要额外加文字分享按钮**：微信小程序右上角胶囊「···」自带转发/分享，页面顶部栏不要再放「分享」文字按钮。分享卡片入口（`pages/share/share`）和小测/学习结算页的「分享成绩」这类结果操作按钮可以保留。
 3. **路径可落地**：分享路径必须是 `src/pages.json` 中已注册的页面；页面 `name` 与 `src/utils/router.ts` 的 `ROUTE_NAMES` 保持同步（`tests/router.test.ts` 会校验）。
 4. **标题贴合状态**：分享标题和卡片内容要反映页面当前状态，例如小测正确率、已学词数、连续打卡天数、当前单词或错词数量。
 5. **分享卡片统一入口**：卡片类分享统一走 `pages/share/share`（打卡卡片 / 单词卡片，支持保存图片和转发好友），不要在业务页面里重复绘制海报。
@@ -17,7 +17,7 @@
 - [ ] 在 `src/pages.json` 注册页面并设置 `name`
 - [ ] 在 `src/utils/router.ts` 的 `ROUTE_NAMES` 加入同名路由
 - [ ] 声明 `onShareAppMessage` 和 `onShareTimeline`
-- [ ] 页面内提供可见的分享按钮或分享卡片入口
+- [ ] 不在顶部栏放多余的文字分享按钮
 - [ ] 运行 `pnpm type-check`、`pnpm test`、`pnpm lint`
 
 ## 项目约定

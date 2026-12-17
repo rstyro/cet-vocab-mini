@@ -3,13 +3,15 @@
  *
  * 音频按“天”切进了 8 个分包（audio-1 … audio-8），每个分包 ≤ 1.52MB。
  * 播放前必须先确保对应分包已下载，否则 src 指向一个还不存在的文件。
+ * 音频放在各分包的 static/audio 下，uni-app 构建时自动复制进分包。
  *
  * 关键点：
  * 1. 分包用 `wx.loadSubpackage` 显式加载，加载结果缓存，同一个包只加载一次。
  * 2. 全局复用同一个 InnerAudioContext，切词先 stop() 再改 src，避免 iOS 叠音。
- * 3. obeyMuteSwitch = false，手机静音键打开时也能出声。
- * 4. 语速是全局设置，存 `cet4-audio-v1`，学习卡片、小测、听词连播共用。
- * 5. playWordToEnd() 给连播用：播完/被打断/出错都会 resolve，不会悬空。
+ * 3. obeyMuteSwitch = false，每次播放拉满音量，手机静音键打开时也能出声。
+ * 4. 直接用代码包路径 `/audio-N/static/audio/xxx.mp3` 播放，与 hanzi-sprout 一致。
+ * 5. 语速是全局设置，存 `cet4-audio-v1`，学习卡片、小测、听词连播共用。
+ * 6. playWordToEnd() 给连播用：播完/被打断/出错都会 resolve，不会悬空。
  */
 import { ref } from 'vue'
 
@@ -114,47 +116,19 @@ export function preloadAudioPackages(pkgs: number[]) {
   })
 }
 
-const playableSrcCache = new Map<string, string>()
-
 /**
- * 微信小程序的 InnerAudioContext 不能直接播放代码包里的音频，
- * 需要先复制到用户目录（USER_DATA_PATH）再播放；同一个文件只复制一次。
+ * 音频放在分包 static/audio 下，uni-app 构建时会自动复制进对应分包；
+ * 与 hanzi-sprout 一致，直接用小程序的代码包路径播放，不复制到用户目录。
  */
-async function resolvePlayableSrc(pkg: number, file: string): Promise<string> {
-  const packagePath = `/audio-${pkg}/assets/${file}`
-  // #ifdef MP-WEIXIN
-  const key = `${pkg}/${file}`
-  const cached = playableSrcCache.get(key)
-  if (cached) return cached
-  if (
-    typeof wx !== 'undefined' &&
-    wx.env &&
-    wx.env.USER_DATA_PATH &&
-    typeof wx.getFileSystemManager === 'function'
-  ) {
-    const fs = wx.getFileSystemManager()
-    const dest = `${wx.env.USER_DATA_PATH}/cet4-${file}`
-    try {
-      fs.accessSync(dest)
-    } catch {
-      try {
-        fs.copyFileSync(packagePath, dest)
-      } catch {
-        // 复制失败时退回代码包路径，播放失败由 onError 兜底
-        return packagePath
-      }
-    }
-    playableSrcCache.set(key, dest)
-    return dest
-  }
-  // #endif
-  return packagePath
+function audioSrcOf(pkg: number, file: string): string {
+  return `/audio-${pkg}/static/audio/${file}`
 }
 
 function ensureCtx() {
   if (!ctx) {
     ctx = uni.createInnerAudioContext()
     ctx.obeyMuteSwitch = false
+    ctx.loop = false
     ctx.onEnded(() => {
       const done = finishCurrent
       finishCurrent = null
@@ -189,11 +163,10 @@ export async function playWord(row: WordRow) {
 
   await loadAudioPackage(pkg)
   if (seq !== playSeq) return
-  const src = await resolvePlayableSrc(pkg, file)
-  if (seq !== playSeq) return
 
   const target = ensureCtx()
-  target.src = src
+  target.volume = 1
+  target.src = audioSrcOf(pkg, file)
   applyRate(target)
   target.play()
 }
@@ -216,13 +189,12 @@ export async function playWordToEnd(row: WordRow): Promise<PlayEnd> {
     return seq === playSeq ? 'error' : 'stopped'
   }
   if (seq !== playSeq) return 'stopped'
-  const src = await resolvePlayableSrc(pkg, file)
-  if (seq !== playSeq) return 'stopped'
 
   const target = ensureCtx()
   return new Promise<PlayEnd>((resolve) => {
     finishCurrent = resolve
-    target.src = src
+    target.volume = 1
+    target.src = audioSrcOf(pkg, file)
     applyRate(target)
     try {
       target.play()

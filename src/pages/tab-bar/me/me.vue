@@ -61,7 +61,9 @@
     <!-- 错词与备份 -->
     <view class="card list">
       <view class="item" @tap="goWrong">
-        <view class="icon">📕</view>
+        <view class="icon">
+          <image class="icon-img" src="/static/images/icons/book.png" mode="aspectFit" />
+        </view>
         <text class="item-text">错词本</text>
         <text class="item-value">{{ wrongN }} 个词</text>
         <text class="arrow">›</text>
@@ -79,7 +81,9 @@
         <text class="arrow">›</text>
       </view>
       <view v-if="localBackup" class="item" @tap="doRestoreLocal">
-        <view class="icon">🕘</view>
+        <view class="icon">
+          <image class="icon-img" src="/static/images/icons/review.png" mode="aspectFit" />
+        </view>
         <text class="item-text">从本机备份恢复</text>
         <text class="item-value">{{ localBackupText }}</text>
         <text class="arrow">›</text>
@@ -89,13 +93,17 @@
     <!-- 分享 -->
     <view class="card list">
       <view class="item" @tap="goShareCard">
-        <view class="icon">🖼️</view>
+        <view class="icon">
+          <image class="icon-img" src="/static/images/icons/image.png" mode="aspectFit" />
+        </view>
         <text class="item-text">分享卡片</text>
         <text class="item-value">打卡 / 单词卡片</text>
         <text class="arrow">›</text>
       </view>
       <button class="item item-btn" open-type="share">
-        <view class="icon">📤</view>
+        <view class="icon">
+          <image class="icon-img" src="/static/images/icons/share.png" mode="aspectFit" />
+        </view>
         <text class="item-text">分享给好友</text>
         <text class="item-value">连续 {{ stats.streak }} 天</text>
         <text class="arrow">›</text>
@@ -490,6 +498,10 @@ onShow(() => {
 .icon.warn {
   background: #fbeeec;
   color: #c0392b;
+}
+.icon-img {
+  width: 28rpx;
+  height: 28rpx;
 }
 .item-text {
   flex: 1;
