@@ -122,14 +122,27 @@ describe('小程序播放路径', () => {
   ]
 
   function stubMiniProgram() {
+    let canplay: (() => void) | null = null
     const ctx = {
-      src: '',
+      _src: '',
+      get src() {
+        return this._src
+      },
+      set src(value: string) {
+        this._src = value
+        // 模拟微信：设置 src 后异步触发 onCanplay
+        Promise.resolve().then(() => canplay?.())
+      },
       volume: 0,
       loop: true,
       obeyMuteSwitch: true,
       playbackRate: 1,
       onEnded: vi.fn(),
       onError: vi.fn(),
+      onCanplay: vi.fn((cb: () => void) => {
+        canplay = cb
+      }),
+      seek: vi.fn(),
       stop: vi.fn(),
       play: vi.fn(),
       destroy: vi.fn()
@@ -137,17 +150,18 @@ describe('小程序播放路径', () => {
     const loadSubpackage = vi.fn((opts: { name: string; success: () => void }) =>
       opts.success()
     )
+    const setInnerAudioOption = vi.fn()
     vi.stubGlobal('uni', {
       getStorageSync: () => '',
       setStorageSync: vi.fn(),
       removeStorageSync: vi.fn(),
       createInnerAudioContext: () => ctx
     })
-    vi.stubGlobal('wx', { loadSubpackage })
-    return { ctx, loadSubpackage }
+    vi.stubGlobal('wx', { loadSubpackage, setInnerAudioOption })
+    return { ctx, loadSubpackage, setInnerAudioOption }
   }
 
-  it('加载分包后直接播放分包 static/audio 下的代码包路径，并拉满音量', async () => {
+  it('加载分包后播放分包 static/audio 下的代码包路径，onCanplay 后才 play，并拉满音量', async () => {
     const { ctx, loadSubpackage } = stubMiniProgram()
     const { playWord } = await loadAudio()
 
@@ -162,6 +176,28 @@ describe('小程序播放路径', () => {
 
     await playWord(['ability', 'əˈbɪləti', 'n. 能力', 1, 'ability.mp3', 1])
     expect(ctx.src).toBe('/audio-1/static/audio/ability.mp3')
+    expect(ctx.play).toHaveBeenCalledTimes(2)
+  })
+
+  it('关掉「跟随系统静音键」：基础库 2.3.0 起属性失效，必须走 wx.setInnerAudioOption', async () => {
+    const { setInnerAudioOption } = stubMiniProgram()
+    const { playWord } = await loadAudio()
+
+    await playWord(row)
+    expect(setInnerAudioOption).toHaveBeenCalledWith(
+      expect.objectContaining({ obeyMuteSwitch: false })
+    )
+  })
+
+  it('重复点同一个词不改 src，直接 seek 到开头重播', async () => {
+    const { ctx } = stubMiniProgram()
+    const { playWord } = await loadAudio()
+
+    await playWord(row)
+    await playWord(row)
+
+    expect(ctx.src).toBe('/audio-1/static/audio/absolute.mp3')
+    expect(ctx.seek).toHaveBeenCalledWith(0)
     expect(ctx.play).toHaveBeenCalledTimes(2)
   })
 })

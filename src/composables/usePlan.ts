@@ -239,16 +239,35 @@ function signature(): string {
   return `${planSetting.value.mode}:${planSetting.value.dailyNew}`
 }
 
-/** 生成本日批次：按打散顺序取前 N 个没学过的词 */
-function createBatch(now = Date.now()): DayBatch {
+/**
+ * 生成本日批次：按打散顺序取前 N 个没学过的词。
+ *
+ * 同一天内重建批次（换模式、改词量、改考试日期）时，把今天已经答过的词保留在批次里，
+ * 让它们继续占用「今日新词」名额。否则每改一次设置就白送一批新词，当日上限形同虚设。
+ */
+function createBatch(now = Date.now(), prev: DayBatch | null = null): DayBatch {
+  const date = dateStrOf(now)
   const mode = MODE_META[planSetting.value.mode]
   const limit = planSetting.value.dailyNew
-  const files: string[] = []
-  for (const row of orderedScope(mode.scope, dateStrOf(now))) {
-    if (files.length >= limit) break
-    if (!memories.value[row[4]]) files.push(row[4])
+
+  const carried: string[] = []
+  if (prev && prev.date === date) {
+    for (const file of prev.files) {
+      if (memories.value[file] && !carried.includes(file)) carried.push(file)
+    }
   }
-  return { date: dateStrOf(now), signature: signature(), files, extra: 0 }
+  // 「再学 20 个」追加的额度当天有效，重建批次后不能悄悄收回
+  const extra = prev && prev.date === date ? Math.max(0, Math.floor(prev.extra)) : 0
+
+  const files = [...carried]
+  const target = limit + extra
+  for (const row of orderedScope(mode.scope, date)) {
+    if (files.length >= target) break
+    const file = row[4]
+    if (memories.value[file] || files.includes(file)) continue
+    files.push(file)
+  }
+  return { date, signature: signature(), files, extra }
 }
 
 function writeBatch(batch: DayBatch) {
@@ -282,7 +301,7 @@ function ensureBatch(now = Date.now()): DayBatch {
   if (stored && stored.date === dateStrOf(now) && stored.signature === signature()) {
     return stored
   }
-  const fresh = createBatch(now)
+  const fresh = createBatch(now, stored)
   writeBatch(fresh)
   return fresh
 }
@@ -302,7 +321,7 @@ export function setMode(mode: StudyMode) {
     dailyNew: mode === 'custom' ? clampDaily(planSetting.value.dailyNew) : MODE_META[mode].dailyNew
   }
   saveSetting()
-  dayBatch.value = createBatch()
+  dayBatch.value = createBatch(Date.now(), dayBatch.value)
   writeBatch(dayBatch.value)
 }
 
@@ -310,7 +329,7 @@ export function setMode(mode: StudyMode) {
 export function setDailyNew(n: number) {
   planSetting.value = { ...planSetting.value, mode: 'custom', dailyNew: clampDaily(n) }
   saveSetting()
-  dayBatch.value = createBatch()
+  dayBatch.value = createBatch(Date.now(), dayBatch.value)
   writeBatch(dayBatch.value)
 }
 
@@ -332,7 +351,7 @@ export function setExamDate(dateStr: string | null | undefined, now = Date.now()
     }
   }
   saveSetting()
-  dayBatch.value = createBatch(now)
+  dayBatch.value = createBatch(now, dayBatch.value)
   writeBatch(dayBatch.value)
 }
 
@@ -349,7 +368,7 @@ export function completeOnboarding(
     onboarded: true
   }
   saveSetting()
-  dayBatch.value = createBatch(now)
+  dayBatch.value = createBatch(now, dayBatch.value)
   writeBatch(dayBatch.value)
 }
 

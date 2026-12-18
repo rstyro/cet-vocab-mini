@@ -134,6 +134,59 @@ describe('学习计划', () => {
     expect(session.map((i) => i.file).sort()).toEqual([...files].sort())
   })
 
+  it('同一天改设置重建批次，不会重置今日新词额度', async () => {
+    const progress = await import('@/composables/useProgress')
+    const plan = await loadPlan()
+
+    plan.setDailyNew(20)
+    for (const file of plan.dayBatch.value.files) progress.answer(file, 'good')
+
+    const newCount = () => plan.buildSession().filter((i) => i.kind === 'new').length
+    expect(newCount()).toBe(0)
+
+    // 重选同样的词量 / 切模式 / 再走一次引导 / 改考试日期，都不该白送新词
+    plan.setDailyNew(20)
+    expect(newCount()).toBe(0)
+    plan.setMode('custom')
+    expect(newCount()).toBe(0)
+    plan.completeOnboarding({ dailyNew: 20 })
+    expect(newCount()).toBe(0)
+    plan.setExamDate(plan.dateStrOf(Date.now() + 250 * 86400000))
+    expect(newCount()).toBe(0)
+    expect(plan.planView.value.newDoneToday).toBe(20)
+  })
+
+  it('重建批次后到期复习词照常出现', async () => {
+    const progress = await import('@/composables/useProgress')
+    const plan = await loadPlan()
+    const now = Date.now()
+
+    plan.setDailyNew(20)
+    for (const file of plan.dayBatch.value.files.slice(0, 5)) progress.answer(file, 'again', now)
+
+    plan.setDailyNew(20)
+    const session = plan.buildSession(now + 11 * 60 * 1000)
+
+    expect(session.filter((i) => i.kind === 'review')).toHaveLength(5)
+    expect(session.filter((i) => i.kind === 'new')).toHaveLength(15)
+  })
+
+  it('「再学 20 个」的追加额度在同一天改设置后仍保留', async () => {
+    const progress = await import('@/composables/useProgress')
+    const plan = await loadPlan()
+
+    plan.setDailyNew(20)
+    for (const file of plan.dayBatch.value.files) progress.answer(file, 'good')
+    plan.extendBatch(20)
+
+    plan.setDailyNew(20)
+    const session = plan.buildSession()
+    expect(session.filter((i) => i.kind === 'new')).toHaveLength(20)
+
+    for (const item of session) progress.answer(item.file, 'good')
+    expect(plan.buildSession().filter((i) => i.kind === 'new')).toHaveLength(0)
+  })
+
   it('学完今日批次后标记为已完成', async () => {
     const progress = await import('@/composables/useProgress')
     const plan = await loadPlan()
@@ -178,8 +231,9 @@ describe('学习计划', () => {
 
   it('设置考试日期后按剩余词数自动给出每日词量', async () => {
     const plan = await loadPlan()
-    const now = new Date(2026, 11, 17, 10, 0, 0).getTime()
-    const examDate = plan.dateStrOf(new Date(2026, 11, 17 + 100).getTime())
+    // examDaysLeft 内部用当天真实日期计算，这里按「现在 + 100 天」写考试日期，避免测试被日期写死
+    const now = Date.now()
+    const examDate = plan.dateStrOf(now + 100 * 24 * 60 * 60 * 1000)
     plan.setExamDate(examDate, now)
 
     expect(plan.planSetting.value.examDate).toBe(examDate)

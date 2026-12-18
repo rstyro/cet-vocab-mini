@@ -74,43 +74,94 @@
       </view>
     </view>
 
-    <!-- 结算 -->
+    <!-- 结算 / 空状态 -->
     <view v-else class="done">
-      <image
-        class="done-emoji"
-        :src="hasTask ? '/static/images/icons/check.png' : '/static/images/icons/book.png'"
-        mode="aspectFit"
-      />
-      <text class="done-title">{{ doneTitle }}</text>
-      <text class="done-sub">{{ doneSub }}</text>
+      <view class="result-head">
+        <view class="badge">
+          <view class="badge-ring" />
+          <view class="badge-core" :class="{ ok: hasTask }">
+            <image
+              class="badge-icon"
+              :src="hasTask ? '/static/images/icons/check.png' : '/static/images/icons/book.png'"
+              mode="aspectFit"
+            />
+          </view>
+          <view v-if="!hasTask" class="badge-dot" />
+        </view>
+        <text class="result-title">{{ doneTitle }}</text>
+        <text class="result-sub">{{ doneSub }}</text>
+      </view>
 
-      <view v-if="hasTask" class="done-grid">
-        <view class="dg-item">
-          <text class="dg-num">{{ stat.newDone }}</text>
-          <text class="dg-label">新词</text>
+      <view v-if="hasTask" class="stat-card">
+        <view class="stat-grid">
+          <view class="sg-item">
+            <text class="sg-num">{{ stat.newDone }}</text>
+            <text class="sg-label">新词</text>
+          </view>
+          <view class="sg-item">
+            <text class="sg-num">{{ stat.reviewDone }}</text>
+            <text class="sg-label">复习</text>
+          </view>
+          <view class="sg-item">
+            <text class="sg-num">{{ stat.good + stat.hard }}</text>
+            <text class="sg-label">认得</text>
+          </view>
+          <view class="sg-item">
+            <text class="sg-num warn">{{ stat.again }}</text>
+            <text class="sg-label">回炉</text>
+          </view>
         </view>
-        <view class="dg-item">
-          <text class="dg-num">{{ stat.reviewDone }}</text>
-          <text class="dg-label">复习</text>
-        </view>
-        <view class="dg-item">
-          <text class="dg-num">{{ stat.good + stat.hard }}</text>
-          <text class="dg-label">认得</text>
-        </view>
-        <view class="dg-item">
-          <text class="dg-num">{{ stat.again }}</text>
-          <text class="dg-label">回炉</text>
+        <view class="stat-foot">
+          <text class="stat-foot-item">用时 {{ durationText }}</text>
         </view>
       </view>
 
-      <text v-if="hasTask" class="done-time">用时 {{ durationText }}</text>
+      <!-- 空状态主行动：一个明确的去处，而不是并排的按钮 -->
+      <view v-if="!hasTask" class="cta" @tap="goQuiz">
+        <view class="cta-icon">
+          <image class="cta-img" src="/static/images/icons/ear.png" mode="aspectFit" />
+        </view>
+        <view class="cta-main">
+          <text class="cta-title">做 10 题听音辨词</text>
+          <text class="cta-sub">用学过的词测一遍，答错自动进复习</text>
+        </view>
+        <text class="cta-arrow">›</text>
+      </view>
 
-      <view class="done-actions">
-        <view class="btn ghost" @tap="undo" v-if="history.length">撤销上一张</view>
-        <view class="btn ghost" @tap="goQuiz">做 10 题听音辨词</view>
-        <view class="btn ghost" @tap="refill" v-if="source === 'plan'">再学 20 个</view>
-        <button class="btn ghost btn-share" open-type="share">分享成果</button>
-        <view class="btn primary" @tap="leave">返回首页</view>
+      <view class="tiles">
+        <view v-if="hasTask" class="tile" @tap="goQuiz">
+          <view class="tile-icon">
+            <image class="tile-img" src="/static/images/icons/ear.png" mode="aspectFit" />
+          </view>
+          <view class="tile-main">
+            <text class="tile-title">做 10 题</text>
+            <text class="tile-sub">听音辨词</text>
+          </view>
+        </view>
+        <view v-if="source === 'plan'" class="tile" @tap="refill">
+          <view class="tile-icon">
+            <image class="tile-img" src="/static/images/icons/book.png" mode="aspectFit" />
+          </view>
+          <view class="tile-main">
+            <text class="tile-title">再学 20 个</text>
+            <text class="tile-sub">{{ hasTask ? '趁热多学一批' : '提前多背一批' }}</text>
+          </view>
+        </view>
+        <button class="tile tile-share" open-type="share">
+          <view class="tile-icon">
+            <image class="tile-img" src="/static/images/icons/share.png" mode="aspectFit" />
+          </view>
+          <view class="tile-main">
+            <text class="tile-title">分享成果</text>
+            <text class="tile-sub">生成打卡卡片</text>
+          </view>
+        </button>
+      </view>
+
+      <view class="done-foot">
+        <text v-if="hasTask && history.length" class="foot-link" @tap="undo">撤销上一张</text>
+        <view v-if="hasTask" class="btn primary" @tap="leave">返回首页</view>
+        <text v-else class="foot-link" @tap="leave">返回首页</text>
       </view>
     </view>
   </view>
@@ -630,17 +681,6 @@ onUnload(() => {
   color: #fff;
   font-weight: 500;
 }
-.btn-share {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  line-height: 1;
-  font-size: 30rpx;
-}
-.btn-share::after {
-  border: none;
-}
-
 .grade {
   flex: 1;
   height: 120rpx;
@@ -677,61 +717,267 @@ onUnload(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 120rpx 40rpx 60rpx;
+  padding: 88rpx 40rpx calc(48rpx + env(safe-area-inset-bottom));
 }
-.done-emoji {
-  width: 96rpx;
-  height: 96rpx;
-}
-.done-title {
-  margin-top: 24rpx;
-  font-size: 44rpx;
-  font-weight: 600;
-  color: #20262b;
-}
-.done-sub {
-  margin-top: 16rpx;
-  font-size: 24rpx;
-  color: #8a9298;
-  text-align: center;
-  line-height: 1.6;
-}
-.done-grid {
-  width: 100%;
-  margin-top: 56rpx;
+
+/* 状态头：虚线外圈 + 白底图标 + 强调色小圆点 */
+.result-head {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.badge {
+  position: relative;
+  width: 176rpx;
+  height: 176rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.badge-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 1rpx dashed #ddd8c9;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.badge-core {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
   background: #fff;
   border: 1rpx solid #e6e3da;
-  border-radius: 24rpx;
-  padding: 28rpx 0;
+  box-shadow: 0 10rpx 24rpx rgba(27, 94, 75, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.dg-item {
+.badge-core.ok {
+  background: #eef3f1;
+}
+.badge-icon {
+  width: 52rpx;
+  height: 52rpx;
+}
+.badge-dot {
+  position: absolute;
+  right: 16rpx;
+  top: 14rpx;
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: #f2d27a;
+  border: 4rpx solid #f6f5f1;
+  box-sizing: border-box;
+}
+.result-title {
+  margin-top: 30rpx;
+  font-size: 42rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: #20262b;
+}
+.result-sub {
+  margin-top: 16rpx;
+  max-width: 560rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: #8a9298;
+  text-align: center;
+}
+
+/* 学完后的数据卡 */
+.stat-card {
+  margin-top: 48rpx;
+  padding: 30rpx 0 22rpx;
+  background: #fff;
+  border: 1rpx solid #e6e3da;
+  border-radius: 26rpx;
+  box-shadow: 0 10rpx 24rpx rgba(27, 94, 75, 0.05);
+}
+.stat-grid {
+  display: flex;
+}
+.sg-item {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8rpx;
 }
-.dg-num {
+.sg-num {
   font-size: 40rpx;
   font-weight: 600;
   color: #1b5e4b;
 }
-.dg-label {
+.sg-num.warn {
+  color: #c0392b;
+}
+.sg-label {
   font-size: 20rpx;
   color: #a8aeb3;
 }
-.done-time {
-  margin-top: 24rpx;
+.stat-foot {
+  margin: 22rpx 28rpx 0;
+  padding-top: 20rpx;
+  border-top: 1rpx dashed #ece9e0;
+  display: flex;
+  justify-content: center;
+}
+.stat-foot-item {
   font-size: 22rpx;
   color: #a8aeb3;
 }
-.done-actions {
-  width: 100%;
-  margin-top: 56rpx;
+
+/* 空状态主行动卡 */
+.cta {
+  margin-top: 48rpx;
+  padding: 26rpx;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  background: #1b5e4b;
+  border-radius: 26rpx;
+  box-shadow: 0 16rpx 32rpx rgba(27, 94, 75, 0.18);
+}
+.cta:active {
+  opacity: 0.92;
+}
+.cta-icon {
+  flex-shrink: 0;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  background: #f2d27a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cta-img {
+  width: 40rpx;
+  height: 40rpx;
+}
+.cta-main {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 8rpx;
+}
+.cta-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #fff;
+}
+.cta-sub {
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.7);
+}
+.cta-arrow {
+  flex-shrink: 0;
+  padding-right: 4rpx;
+  font-size: 40rpx;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* 次级操作：两列小卡，落单时自动占满一行 */
+.tiles {
+  margin-top: 48rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+.cta + .tiles {
+  margin-top: 20rpx;
+}
+.tile {
+  flex: 1 1 calc(50% - 10rpx);
+  min-width: calc(50% - 10rpx);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24rpx 22rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10rpx;
+  background: #fff;
+  border: 1rpx solid #e6e3da;
+  border-radius: 24rpx;
+  line-height: 1.4;
+}
+.tile:active {
+  background: #fbfaf6;
+}
+/* 落单的次级操作改成横排，避免整行卡片里大片留白 */
+.tile:last-child:nth-child(odd) {
+  flex-basis: 100%;
+  min-width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+}
+.tile:last-child:nth-child(odd) .tile-icon {
+  margin-bottom: 0;
+}
+.tile-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.tile:last-child:nth-child(odd) .tile-main {
+  flex: 1;
+}
+.tile-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 4rpx;
+  border-radius: 18rpx;
+  background: #eef3f1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile-img {
+  width: 32rpx;
+  height: 32rpx;
+}
+.tile-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #20262b;
+}
+.tile-sub {
+  font-size: 20rpx;
+  color: #a8aeb3;
+}
+.tile-share {
+  width: auto;
+  font-size: inherit;
+  color: inherit;
+  text-align: left;
+}
+.tile-share::after {
+  border: none;
+}
+
+.done-foot {
+  margin-top: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+.foot-link {
+  padding: 10rpx 24rpx;
+  font-size: 24rpx;
+  color: #8a9298;
+}
+.done-foot .btn.primary {
+  width: 100%;
+  flex: none;
 }
 </style>
