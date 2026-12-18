@@ -42,6 +42,17 @@ export function fileOf(row: WordRow): string {
   return row[4]
 }
 
+let pkgIndex: Map<string, number> | null = null
+
+/** 音频文件名 → 所在的 audio-N 分包序号（首页预热分包用，首次调用建索引） */
+export function pkgOf(file: string): number {
+  if (!pkgIndex) {
+    pkgIndex = new Map()
+    for (const row of ALL_WORDS) pkgIndex.set(row[4], row[5])
+  }
+  return pkgIndex.get(file) ?? 0
+}
+
 /**
  * 搜词：支持英文单词（前缀优先）和中文释义。
  * 前缀命中 > 词中包含 > 释义包含，同类里保持词库顺序；空查询返回空。

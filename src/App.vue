@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { onLaunch, onShow, onHide, onError, onUnhandledRejection } from '@dcloudio/uni-app'
+import { configureAudioOption, setAudioForeground } from '@/utils/audio'
 onLaunch(() => {
-  console.log('App Launch')
+  // iOS 静音键：全局音频选项要在播放前设置，放启动时最稳
+  configureAudioOption()
 })
 onShow(() => {
-  console.log('App Show')
+  setAudioForeground(true)
 })
 onHide(() => {
-  console.log('App Hide')
+  // 切后台后微信会拒绝 play()，先把待播任务取消掉
+  setAudioForeground(false)
 })
 onError((error) => {
   console.error('[App Error]', error)

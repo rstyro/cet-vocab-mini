@@ -251,9 +251,9 @@ import {
 } from '@/composables/usePlan'
 import { memories } from '@/composables/useProgress'
 import { wrongCount } from '@/composables/useWrongBook'
-import { searchWords, tagText } from '@/composables/useVocab'
+import { pkgOf, searchWords, tagText } from '@/composables/useVocab'
 import { refreshStats, statsView } from '@/utils/analytics'
-import { playWord, stopWord } from '@/utils/audio'
+import { playWord, stopWord, warmupAudio } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
 import { normalizePhon, splitMeaning } from '@/utils/word'
 
@@ -377,7 +377,9 @@ function stateOf(file: string): string {
   return '已学'
 }
 function speak(row: WordRow) {
-  void playWord(row).catch(() => uni.showToast({ title: '音频没加载出来', icon: 'none' }))
+  void playWord(row).catch((err: Error) =>
+    uni.showToast({ title: err?.message || '音频没加载出来', icon: 'none' })
+  )
 }
 function addWord(file: string) {
   if (inBatch(file)) return
@@ -452,6 +454,14 @@ onShow(() => {
   readCapsule()
   refreshPlan()
   refreshStats()
+  // 首页停留时就把今日词所在分包先下下来（1.4MB 左右），进学习页点词不用等
+  const files = dayBatch.value.files
+  if (files.length) {
+    void warmupAudio(
+      pkgOf(files[0]),
+      files.slice(0, 3)
+    )
+  }
 })
 
 onShareAppMessage(() => ({

@@ -150,9 +150,9 @@ import {
 import { flushStats, trackQuiz } from '@/utils/analytics'
 import {
   destroyAudio,
-  loadAudioPackage,
   playWord,
   stopWord,
+  warmupAudio,
   type WordRow
 } from '@/utils/audio'
 import { formatDuration, normalizePhon } from '@/utils/word'
@@ -236,14 +236,16 @@ async function speak() {
   playing.value = true
   try {
     await playWord(row)
-  } catch {
-    uni.showToast({ title: '音频没加载出来，点一下重试', icon: 'none' })
+  } catch (err) {
+    const message = err instanceof Error && err.message ? err.message : '音频没加载出来，点一下重试'
+    uni.showToast({ title: message, icon: 'none' })
   }
   playing.value = false
   const nextRow = isSpell.value
     ? spellWords.value[index.value + 1]
     : questions.value[index.value + 1]?.word
-  if (nextRow) loadAudioPackage(nextRow[5]).catch(() => undefined)
+  // 下一题提前把包和文件备好（换包时省掉最明显的那一下等待）
+  if (nextRow) void warmupAudio(nextRow[5], [nextRow[4]])
 }
 
 function choose(i: number) {
@@ -364,6 +366,9 @@ function restart(nextType: QuizType = type.value) {
   spellInput.value = ''
   spellFocus.value = false
   if (!total.value) return
+  // 先预热首题所在分包，首题「听音」不再等包下载和播放器初始化
+  const firstRow = nextType === 'spell' ? spellWords.value[0] : questions.value[0]?.word
+  if (firstRow) void warmupAudio(firstRow[5], [firstRow[4]])
   if (nextType === 'spell') {
     focusSpell()
     void speak()

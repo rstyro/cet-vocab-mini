@@ -71,12 +71,14 @@ import { tagText } from '@/composables/useVocab'
 import { glossOf } from '@/composables/useQuiz'
 import {
   AUDIO_RATES,
+  audioFailText,
   audioRate,
   destroyAudio,
   playWordToEnd,
   rateLabel,
   setAudioRate,
   stopWord,
+  warmupAudio,
   type AudioRate,
   type WordRow
 } from '@/utils/audio'
@@ -110,15 +112,26 @@ function sleep(ms: number) {
 }
 
 async function run(start: number, token: number) {
+  // 连播最怕中途换包卡一下：先把起点所在的包和后续几条备好
+  const head = list.value[start]
+  if (head) {
+    void warmupAudio(
+      head[5],
+      list.value.slice(start, start + 4).map((r) => r[4])
+    )
+  }
   for (let i = start; i < list.value.length; i++) {
     if (token !== runId) return
     index.value = i
     playing.value = true
+    // 播第 i 条时顺手把第 i+3 条所在的分包备好，跨包时无缝
+    const ahead = list.value[i + 3]
+    if (ahead) void warmupAudio(ahead[5], [ahead[4]])
     const result = await playWordToEnd(list.value[i])
     if (token !== runId) return
     if (result === 'error') {
       playing.value = false
-      uni.showToast({ title: '音频没加载出来，点播放重试', icon: 'none' })
+      uni.showToast({ title: audioFailText('音频没加载出来，点播放重试'), icon: 'none' })
       return
     }
     if (result === 'stopped') return

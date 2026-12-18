@@ -40,7 +40,9 @@
     "appid": "wx2160774ad14d24f3",
     "setting": {
       /* 开发阶段关闭域名校验；发布前请在小程序后台配置合法域名 */
-      "urlCheck": false
+      "urlCheck": false,
+      /* 音频是运行时拼路径播放的，必须关掉「上传时过滤无依赖文件」，否则真机包里没有 mp3 */
+      "ignoreUploadUnusedFiles": false
     },
     "usingComponents": true
   },

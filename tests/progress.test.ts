@@ -5,8 +5,12 @@ const MINUTE = 60 * 1000
 
 type Store = Record<string, unknown>
 
+type ProgressModule = typeof import('@/composables/useProgress')
+
 let store: Store
 let showToast: ReturnType<typeof vi.fn>
+/** 当前用例加载的那一份模块实例，afterEach 用它把 400ms 防抖写盘提前做掉 */
+let loaded: ProgressModule | null = null
 
 function stubUni() {
   vi.stubGlobal('uni', {
@@ -22,7 +26,8 @@ function stubUni() {
 }
 
 async function loadProgress() {
-  return await import('@/composables/useProgress')
+  loaded = await import('@/composables/useProgress')
+  return loaded
 }
 
 beforeEach(() => {
@@ -33,6 +38,9 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  // 防抖写盘是 setTimeout 400ms：不在这里收尾，它会在下一个用例里改掉 store，造成随机失败
+  loaded?.flushProgress()
+  loaded = null
   vi.unstubAllGlobals()
 })
 

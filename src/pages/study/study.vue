@@ -39,6 +39,7 @@
             <text class="audio-state" :class="audioState">
               {{ audioHint }}
             </text>
+            <text class="audio-state">· {{ packageAudioStateText }}</text>
             <text class="rate-chip" @tap="cycleRate">语速 {{ rateLabel() }}</text>
           </view>
 
@@ -179,10 +180,12 @@ import { flushStats, trackAnswer, trackStudyEnd, trackStudyStart } from '@/utils
 import {
   cycleAudioRate,
   destroyAudio,
-  loadAudioPackage,
+  packageAudioStateText,
   playWord,
+  preloadAudioFiles,
   rateLabel,
-  stopWord
+  stopWord,
+  warmupAudio
 } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
 import { formatDuration, normalizePhon, splitMeaning } from '@/utils/word'
@@ -307,8 +310,23 @@ function init() {
   }
   if (session.length) {
     trackStudyStart(session.length, stat.value.reviewTotal, source.value)
+    // 开局就把首张所在分包的播放器和前几个词先备好，省掉第一次点击的等待
+    void warmupAudio(
+      session[0].row[5],
+      session.slice(0, 4).map((i) => i.row[4])
+    )
     void playCurrent()
   }
+}
+
+/** 本轮里属于某个包、且还没播到的音频文件名（用于提前落盘） */
+function pendingFilesOf(pkg: number, file: string): string[] {
+  const files: string[] = []
+  for (let i = index.value + 1; i < queue.value.length; i++) {
+    const row = queue.value[i].row
+    if (row[5] === pkg && row[4] !== file) files.push(row[4])
+  }
+  return files
 }
 
 async function playCurrent() {
@@ -318,13 +336,16 @@ async function playCurrent() {
   try {
     await playWord(item.row)
     audioState.value = 'ready'
-  } catch {
+  } catch (err) {
     audioState.value = 'fail'
-    uni.showToast({ title: '音频没加载出来，点词重试', icon: 'none' })
+    const message = err instanceof Error && err.message ? err.message : '音频没加载出来，点词重试'
+    uni.showToast({ title: message, icon: 'none' })
   }
-  // 顺手预取下一张所在的分包，翻天不用等
+  // 首播之后再批量落盘本包剩下的词（后台小批搬，不抢当前这一下的 IO）
+  preloadAudioFiles(item.row[5], pendingFilesOf(item.row[5], item.row[4]))
+  // 下一张如果换了包：包下载、播放器注入、文件落盘一起提前做掉
   const next = queue.value[index.value + 1]
-  if (next) loadAudioPackage(next.row[5]).catch(() => undefined)
+  if (next) void warmupAudio(next.row[5], [next.row[4]])
 }
 
 function speak() {

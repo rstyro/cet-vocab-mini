@@ -42,10 +42,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { onHide, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
+import { onHide, onLoad, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
 import { clearLapse, flushProgress } from '@/composables/useProgress'
 import { WRONG_CAP, wrongEntries } from '@/composables/useWrongBook'
-import { destroyAudio, playWord, stopWord } from '@/utils/audio'
+import { destroyAudio, playWord, stopWord, warmupAudio } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
 import { normalizePhon } from '@/utils/word'
 
@@ -65,7 +65,9 @@ function gloss(mean: string): string {
 }
 
 function play(row: WordRow) {
-  void playWord(row).catch(() => uni.showToast({ title: '音频没加载出来', icon: 'none' }))
+  void playWord(row).catch((err: Error) =>
+    uni.showToast({ title: err?.message || '音频没加载出来', icon: 'none' })
+  )
 }
 
 function remove(file: string) {
@@ -96,6 +98,12 @@ onShareAppMessage(() => ({
 onShareTimeline(() => ({
   title: shareTitle.value
 }))
+
+onLoad(() => {
+  // 错词本第一条的包先备好，点第一个词不用等
+  const first = list.value[0]
+  if (first) void warmupAudio(first.row[5], [first.row[4]])
+})
 
 onHide(() => {
   stopWord()
