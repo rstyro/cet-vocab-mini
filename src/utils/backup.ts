@@ -1,8 +1,9 @@
 /**
  * 学习记录备份：导出一段文本，换手机 / 清缓存后靠它把进度捡回来。
  *
- * 没有后端，备份只能走「复制到剪贴板 → 用户自己存到微信收藏或备忘录」，
- * 所以格式必须短、且能从一段乱七八糟的剪贴板内容里判断「这到底是不是我的备份」。
+ * 没有后端，备份只能靠用户自己保存：默认发成 .txt 到自己的微信聊天（backupFile.ts），
+ * 环境不支持时退回「复制到剪贴板 → 存进微信收藏或备忘录」，
+ * 所以格式必须短、且能从一段乱七八糟的文本里判断「这到底是不是我的备份」。
  *
  * 格式：`CETV2:` + JSON
  *   { "v":2, "t":导出的时间戳, "m": { "abandon.mp3":[b,d,l,r,t], ... } }
@@ -69,7 +70,7 @@ export function encodeBackup(words: MemoryMap, now = Date.now()): string {
 /** 备份文本 → 进度；内容不认识时抛错，由调用方给用户提示 */
 export function decodeBackup(code: string): BackupInfo {
   const text = (code ?? '').trim()
-  if (!text) throw new Error('剪贴板是空的')
+  if (!text) throw new Error('备份内容是空的')
 
   const body = text.startsWith(BACKUP_PREFIX) ? text.slice(BACKUP_PREFIX.length) : text
   let payload: Partial<BackupPayload>

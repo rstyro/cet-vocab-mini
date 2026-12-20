@@ -1,11 +1,5 @@
 <template>
   <view class="page">
-    <view class="bar">
-      <text class="bar-btn" @tap="leave">‹ 返回</text>
-      <text class="bar-title">分享卡片</text>
-      <text class="bar-space" />
-    </view>
-
     <view class="tabs">
       <view class="tab" :class="{ on: theme === 'card' }" @tap="pickTheme('card')">打卡卡片</view>
       <view class="tab" :class="{ on: theme === 'word' }" @tap="pickTheme('word')">单词卡片</view>
@@ -16,7 +10,7 @@
       <view v-if="theme === 'card'" class="poster card-poster">
         <view class="p-head">
           <view class="p-brand-wrap">
-            <text class="p-brand">词汇速认</text>
+            <text class="p-brand">词汇速记</text>
             <text class="p-brand-sub">CET-4 · 四级词汇</text>
           </view>
           <text class="p-date">{{ dateText }}</text>
@@ -54,7 +48,7 @@
       <view v-else class="poster word-poster">
         <view class="w-head">
           <view class="w-head-top">
-            <text class="w-brand">词汇速认 · 今日一词</text>
+            <text class="w-brand">词汇速记 · 今日一词</text>
             <text class="w-date">{{ dateText }}</text>
           </view>
           <text class="w-word" :class="{ long: wordRow && wordRow[0].length > 10 }">
@@ -71,7 +65,7 @@
           </view>
           <view class="w-foot">
             <text class="w-slogan">每天几分钟，四级词汇过一遍</text>
-            <text class="w-brand2">词汇速认 · 四级词汇</text>
+            <text class="w-brand2">词汇速记 · 四级词汇</text>
           </view>
         </view>
       </view>
@@ -221,7 +215,7 @@ function drawCardPoster(ctx: any) {
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = '#fff'
   ctx.font = 'bold 46px sans-serif'
-  ctx.fillText('词汇速认', 96, 142)
+  ctx.fillText('词汇速记', 96, 142)
   ctx.fillStyle = 'rgba(255,255,255,0.7)'
   ctx.font = '24px sans-serif'
   ctx.fillText('CET-4 · 四级词汇', 96, 186)
@@ -305,7 +299,7 @@ function drawWordPoster(ctx: any) {
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = '#fff'
   ctx.font = 'bold 36px sans-serif'
-  ctx.fillText('词汇速认 · 今日一词', 96, 132)
+  ctx.fillText('词汇速记 · 今日一词', 96, 132)
   ctx.textAlign = 'right'
   ctx.fillStyle = 'rgba(255,255,255,0.7)'
   ctx.font = '24px sans-serif'
@@ -369,7 +363,7 @@ function drawWordPoster(ctx: any) {
   ctx.fillText('每天几分钟，四级词汇过一遍', 375, 866)
   ctx.fillStyle = '#1b5e4b'
   ctx.font = '22px sans-serif'
-  ctx.fillText('词汇速认 · 四级词汇', 375, 912)
+  ctx.fillText('词汇速记 · 四级词汇', 375, 912)
   ctx.textAlign = 'left'
 }
 
@@ -466,12 +460,6 @@ function nextWord() {
   if (ready) void preparePoster()
 }
 
-function leave() {
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/tab-bar/index/index' })
-  })
-}
-
 onLoad((options) => {
   theme.value = options?.tab === 'word' ? 'word' : 'card'
 })
@@ -510,32 +498,10 @@ onShareTimeline(() => ({
   box-sizing: border-box;
 }
 
-.bar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 32rpx 8rpx;
-  box-sizing: border-box;
-}
-.bar-btn {
-  font-size: 26rpx;
-  color: #1b5e4b;
-  padding: 8rpx 6rpx;
-}
-.bar-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #20262b;
-}
-.bar-space {
-  min-width: 80rpx;
-}
-
 .tabs {
   display: flex;
   gap: 12rpx;
-  margin-top: 16rpx;
+  margin-top: 32rpx;
   padding: 8rpx;
   background: #eceae3;
   border-radius: 999rpx;

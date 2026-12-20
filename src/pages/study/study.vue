@@ -3,14 +3,11 @@
     <!-- 学习卡片 -->
     <view v-if="!finished" class="study">
       <view class="bar">
-        <text class="bar-btn" @tap="leave">‹ 返回</text>
-        <view class="bar-mid">
+        <view class="bar-left">
           <text v-if="sourceTag" class="bar-tag">{{ sourceTag }}</text>
           <text class="bar-pos">{{ index + 1 }} / {{ total }}</text>
         </view>
-        <view class="bar-right">
-          <text class="bar-btn" :class="{ disabled: !history.length }" @tap="undo">撤销</text>
-        </view>
+        <text class="bar-btn" :class="{ disabled: !history.length }" @tap="undo">撤销</text>
       </view>
 
       <view class="progress">
@@ -275,11 +272,11 @@ const doneTitle = computed(() => {
 })
 const shareTitle = computed(() => {
   if (finished.value && hasTask.value) {
-    return `我在词汇速认学完了 ${stat.value.newDone + stat.value.reviewDone} 个四级词`
+    return `我在词汇速记学完了 ${stat.value.newDone + stat.value.reviewDone} 个四级词`
   }
   const row = current.value?.row
   if (row) return `四级词汇 · ${row[0]} ${glossOf(row)}`
-  return '词汇速认 · 四级词汇速记'
+  return '词汇速记 · 四级词汇速记'
 })
 
 function init() {
@@ -496,7 +493,7 @@ onUnload(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20rpx 32rpx 8rpx;
+  padding: 24rpx 32rpx 8rpx;
 }
 .bar-btn {
   font-size: 26rpx;
@@ -506,12 +503,7 @@ onUnload(() => {
 .bar-btn.disabled {
   color: #c4c8cc;
 }
-.bar-right {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-.bar-mid {
+.bar-left {
   display: flex;
   align-items: center;
   gap: 12rpx;

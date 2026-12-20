@@ -11,14 +11,14 @@
       "name": "index",
       "style": {
         "navigationStyle": "custom",
-        "navigationBarTitleText": "词汇速认"
+        "navigationBarTitleText": "词汇速记"
       }
     },
     {
       "path": "pages/study/study",
       "name": "study",
       "style": {
-        "navigationBarTitleText": "词汇速认"
+        "navigationBarTitleText": "词汇速记"
       }
     },
     {
@@ -59,7 +59,7 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "词汇速认",
+    "navigationBarTitleText": "词汇速记",
     "navigationBarBackgroundColor": "#F6F5F1",
     "backgroundColor": "#F6F5F1"
   },

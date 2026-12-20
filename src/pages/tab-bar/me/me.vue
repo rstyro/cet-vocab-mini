@@ -27,7 +27,7 @@
           {{ total.minutes }} 分钟</text
         >
       </view>
-      <text class="p-foot">记录只保存在本机，换手机或清缓存前请先导出备份</text>
+      <text class="p-foot">记录只存在本机，换手机或清缓存前先「导出到聊天」留一份</text>
     </view>
 
     <!-- 学习计划 -->
@@ -69,15 +69,15 @@
         <text class="arrow">›</text>
       </view>
       <view class="item" @tap="doExport">
-        <view class="icon">⬇</view>
-        <text class="item-text">导出学习记录</text>
-        <text class="item-value">复制备份码</text>
+        <view class="icon">⬆</view>
+        <text class="item-text">导出到聊天</text>
+        <text class="item-value">发到自己的微信</text>
         <text class="arrow">›</text>
       </view>
       <view class="item" @tap="doImport">
-        <view class="icon">⬆</view>
-        <text class="item-text">导入学习记录</text>
-        <text class="item-value">从剪贴板读取</text>
+        <view class="icon">⬇</view>
+        <text class="item-text">从聊天恢复</text>
+        <text class="item-value">选备份文件</text>
         <text class="arrow">›</text>
       </view>
       <view v-if="localBackup" class="item" @tap="doRestoreLocal">
@@ -117,14 +117,122 @@
         <text class="item-text">清空学习记录</text>
         <text class="arrow">›</text>
       </view>
-      <view class="item" @tap="showAbout">
+      <view class="item" @tap="aboutOpen = !aboutOpen">
         <view class="icon">i</view>
         <text class="item-text">关于词库与复习规则</text>
-        <text class="arrow">›</text>
+        <text class="item-value">{{ aboutOpen ? '收起' : '展开' }}</text>
+        <text class="arrow" :class="{ open: aboutOpen }">›</text>
       </view>
     </view>
 
-    <text class="ver">词汇速认 v1.2.0 · 本地 4450 词 / 4450 条音频</text>
+    <!-- 关于：分块展开，不再把所有说明塞进一个弹窗 -->
+    <view v-if="aboutOpen" class="card about">
+      <view class="about-head">
+        <text class="about-title">词库与复习规则</text>
+        <text class="about-sub">记什么、怎么复习、数据存在哪，一屏看完</text>
+      </view>
+
+      <view class="about-sec">
+        <view class="sec-head">
+          <text class="sec-idx">01</text>
+          <text class="sec-title">词库</text>
+        </view>
+        <view class="sec-body">
+          <view class="kv">
+            <text class="k">词量</text>
+            <text class="v">{{ view.total }} 个四级词，带音标与中文释义</text>
+          </view>
+          <view class="kv">
+            <text class="k">音频</text>
+            <text class="v">全部打包在分包内，不联网也能听</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="about-sec">
+        <view class="sec-head">
+          <text class="sec-idx">02</text>
+          <text class="sec-title">复习节奏</text>
+        </view>
+        <view class="sec-body">
+          <view class="kv">
+            <text class="k">认识</text>
+            <view class="chips">
+              <text v-for="d in CURVE_DAYS" :key="d" class="chip">{{ d }} 天</text>
+            </view>
+          </view>
+          <view class="kv">
+            <text class="k">模糊</text>
+            <text class="v">明天再练一次</text>
+          </view>
+          <view class="kv">
+            <text class="k">不认识</text>
+            <text class="v">10 分钟后再来一次，同时记进错词本</text>
+          </view>
+          <view class="kv">
+            <text class="k">错词本</text>
+            <text class="v">答对一次就自动移出，不用手动整理</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="about-sec">
+        <view class="sec-head">
+          <text class="sec-idx">03</text>
+          <text class="sec-title">小测与听写</text>
+        </view>
+        <view class="sec-body">
+          <view class="kv">
+            <text class="k">小测答对</text>
+            <text class="v">不升记忆盒，避免四选一蒙对把掌握数推高</text>
+          </view>
+          <view class="kv">
+            <text class="k">听写拼对</text>
+            <text class="v">按「认识」正常升级记忆盒</text>
+          </view>
+          <view class="kv">
+            <text class="k">答错拼错</text>
+            <text class="v">按「不认识」处理，自动进复习队列</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="about-sec">
+        <view class="sec-head">
+          <text class="sec-idx">04</text>
+          <text class="sec-title">练习形式</text>
+        </view>
+        <view class="sec-body">
+          <view class="chips">
+            <text v-for="t in PRACTICE_TAGS" :key="t" class="tag">{{ t }}</text>
+          </view>
+          <text class="sec-note">听词连播支持 0.8x / 1x / 1.25x / 1.5x 四档语速</text>
+        </view>
+      </view>
+
+      <view class="about-sec">
+        <view class="sec-head">
+          <text class="sec-idx">05</text>
+          <text class="sec-title">计划与数据</text>
+        </view>
+        <view class="sec-body">
+          <view class="kv">
+            <text class="k">考试日期</text>
+            <text class="v">按剩余词数自动折算每日新词量</text>
+          </view>
+          <view class="kv">
+            <text class="k">复习到期</text>
+            <text class="v">到期词多时今日新词自动调低，先清复习</text>
+          </view>
+          <view class="kv">
+            <text class="k">数据</text>
+            <text class="v">只存在本机，换手机前先「导出到聊天」留一份</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <text class="ver">词汇速记 v1.2.0 · 本地 4450 词 / 4450 条音频</text>
 
     <wd-datetime-picker
       v-model="pickerTs"
@@ -163,6 +271,12 @@ import {
   saveLocalBackup,
   type LocalBackup
 } from '@/utils/backup'
+import {
+  canPickBackupFile,
+  canShareBackupFile,
+  exportBackupToChat,
+  pickBackupFromChat
+} from '@/utils/backupFile'
 import { formatDuration } from '@/utils/word'
 
 const { reset } = useProgress()
@@ -171,6 +285,10 @@ const stats = statsView
 const total = statsTotal
 const wrongN = wrongCount
 const localBackup = ref<LocalBackup | null>(readLocalBackup())
+const aboutOpen = ref(false)
+/** 记忆曲线的复习间隔，和 useProgress 里的排期保持一致 */
+const CURVE_DAYS = [1, 3, 7, 15, 30]
+const PRACTICE_TAGS = ['听音辨词', '看词选义', '混合小测', '听写拼写', '听词连播']
 const percent = computed(() =>
   view.value.total ? Math.round((view.value.learned / view.value.total) * 100) : 0
 )
@@ -184,9 +302,9 @@ const localBackupText = computed(() => {
 const shareTitle = computed(() => {
   const v = view.value
   if (v.learned > 0) {
-    return `词汇速认 · 我已学 ${v.learned} 个四级词，连续打卡 ${stats.value.streak} 天`
+    return `词汇速记 · 我已学 ${v.learned} 个四级词，连续打卡 ${stats.value.streak} 天`
   }
-  return '词汇速认 · 四级 4450 词，碎片时间背完'
+  return '词汇速记 · 四级 4450 词，碎片时间背完'
 })
 
 /* 考试日期 */
@@ -224,7 +342,7 @@ function goShareCard() {
   uni.navigateTo({ url: '/pages/share/share' })
 }
 
-/** 导出：写进剪贴板，同时在本机留一份草稿，用户忘了粘贴也能恢复 */
+/** 导出：写成 .txt 发到聊天，同时在本机留一份，忘了发也能一键恢复 */
 function doExport() {
   const count = Object.keys(memories.value).length
   if (!count) {
@@ -234,27 +352,78 @@ function doExport() {
   const code = encodeBackup(memories.value)
   saveLocalBackup(code, count)
   localBackup.value = readLocalBackup()
+
+  if (!canShareBackupFile()) {
+    // H5 预览或低版本基础库：退回复制备份码
+    copyBackup(code, count, true)
+    return
+  }
+  uni.showLoading({ title: '正在生成备份', mask: true })
+  exportBackupToChat(code)
+    .then(() => {
+      uni.hideLoading()
+      uni.showModal({
+        title: '备份文件已发出',
+        showCancel: false,
+        confirmText: '知道了',
+        content: `共 ${count} 个词的记录。换手机后，在「我的 → 从聊天恢复」里选中这个文件就能导入。`
+      })
+    })
+    .catch((err: unknown) => {
+      uni.hideLoading()
+      if (isCancel(err)) return
+      copyBackup(code, count, true)
+    })
+}
+
+/** 用户在选择器或转发面板上点了取消，不算出错 */
+function isCancel(err: unknown): boolean {
+  const msg = (err as { errMsg?: string })?.errMsg ?? (err instanceof Error ? err.message : '')
+  return /cancel/i.test(String(msg))
+}
+
+/** 兜底：环境不支持发文件时，仍旧复制备份码 */
+function copyBackup(code: string, count: number, fallback = false) {
   uni.setClipboardData({
     data: code,
     success: () => {
       uni.showModal({
-        title: '备份码已复制',
+        title: fallback ? '已改为复制备份码' : '备份码已复制',
         showCancel: false,
         confirmText: '知道了',
-        content: `共 ${count} 个词的记录，约 ${Math.max(1, Math.round(code.length / 1024))}KB。请粘贴到微信收藏或备忘录保存，换手机后回来粘贴导入。`
+        content: `共 ${count} 个词的记录，约 ${Math.max(1, Math.round(code.length / 1024))}KB。${
+          fallback ? '当前环境不能直接发文件，请' : '请'
+        }粘贴到微信收藏或备忘录保存，换手机后回来粘贴导入。`
       })
     },
     fail: () => uni.showToast({ title: '复制失败，请重试', icon: 'none' })
   })
 }
 
+/** 从聊天里挑备份文件；环境不支持时退回读剪贴板 */
 function doImport() {
-  uni.getClipboardData({
-    success: ({ data }) => {
-      confirmImport(data || '', '剪贴板')
-    },
-    fail: () => uni.showToast({ title: '没读到剪贴板', icon: 'none' })
-  })
+  if (!canPickBackupFile()) {
+    uni.getClipboardData({
+      success: ({ data }) => confirmImport(data || '', '剪贴板'),
+      fail: () => uni.showToast({ title: '没读到剪贴板', icon: 'none' })
+    })
+    return
+  }
+  uni.showLoading({ title: '选择备份文件', mask: true })
+  pickBackupFromChat()
+    .then((code) => {
+      uni.hideLoading()
+      confirmImport(code, '聊天文件')
+    })
+    .catch((err: unknown) => {
+      uni.hideLoading()
+      if (isCancel(err)) return
+      uni.showModal({
+        title: '这个文件读不出来',
+        showCancel: false,
+        content: '请选择导出时生成的「词汇速记-学习记录-日期.txt」再试一次。'
+      })
+    })
 }
 
 function doRestoreLocal() {
@@ -353,16 +522,6 @@ function confirmReset() {
       reset()
       uni.showToast({ title: '已清空', icon: 'success' })
     }
-  })
-}
-
-function showAbout() {
-  uni.showModal({
-    title: '关于词库与复习规则',
-    showCancel: false,
-    confirmText: '知道了',
-    content:
-      '词表 4450 条取自四级大纲词汇整理稿，含音标与释义；音频用在线语音合成生成，全部打包在分包内，不联网也能听。复习按记忆曲线安排：认识 → 1/3/7/15/30 天，模糊 → 明天，不认识 → 10 分钟后再来，并自动进错词本，答对一次自动移出。小测答对不升记忆盒，避免四选一蒙对推高掌握数；听写拼写拼对按正常认识升级记忆盒，拼错按不认识处理。支持听音辨词、看词选义、混合小测、听写拼写，以及听词连播与四档语速（0.8x / 1x / 1.25x / 1.5x）。设置考试日期后会按剩余词数自动调整每日新词量；到期复习较多时今日新词会自动调低。所有记录只存在本机，换手机前请先「导出学习记录」。'
   })
 }
 
@@ -515,6 +674,112 @@ onShow(() => {
 .arrow {
   font-size: 32rpx;
   color: #c7ccd1;
+  transition: transform 0.2s;
+}
+.arrow.open {
+  transform: rotate(90deg);
+}
+
+/* 关于：分块排版，避免长段文字糊成一片 */
+.about {
+  padding: 32rpx 28rpx 20rpx;
+}
+.about-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #f1efe8;
+}
+.about-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #20262b;
+}
+.about-sub {
+  font-size: 22rpx;
+  color: #a8aeb3;
+}
+.about-sec {
+  padding: 26rpx 0 14rpx;
+}
+.about-sec + .about-sec {
+  border-top: 1rpx solid #f4f2ec;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+.sec-idx {
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: #1b5e4b;
+  background: #eaf2ee;
+  border-radius: 8rpx;
+  padding: 4rpx 10rpx;
+}
+.sec-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #303640;
+}
+.sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding-left: 4rpx;
+}
+.kv {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+.k {
+  flex: none;
+  width: 132rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #8a9298;
+}
+.v {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #4a5057;
+}
+.chips {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding-top: 2rpx;
+}
+.chip {
+  font-size: 20rpx;
+  line-height: 1.4;
+  color: #1b5e4b;
+  background: #eaf2ee;
+  border-radius: 999rpx;
+  padding: 4rpx 16rpx;
+}
+.tag {
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: #5b7d70;
+  background: #f3f7f5;
+  border: 1rpx solid #e2ebe7;
+  border-radius: 12rpx;
+  padding: 6rpx 16rpx;
+}
+.sec-note {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #a8aeb3;
 }
 
 .ver {

@@ -1,10 +1,5 @@
 <template>
   <view class="page">
-    <view class="bar">
-      <text class="bar-btn" @tap="leave">‹ 返回</text>
-      <text class="bar-title">听词连播</text>
-    </view>
-
     <view v-if="!total" class="empty">
       <image class="empty-emoji" src="/static/images/icons/ear.png" mode="aspectFit" />
       <text class="empty-title">今天还没有要听的词</text>
@@ -199,14 +194,6 @@ function goStudy() {
   uni.redirectTo({ url: '/pages/study/study' })
 }
 
-function leave() {
-  pause()
-  stopWord()
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/tab-bar/index/index' })
-  })
-}
-
 onLoad(() => {
   refreshPlan()
   list.value = buildListenList()
@@ -242,25 +229,9 @@ onUnload(() => {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 32rpx 8rpx;
-}
-.bar-btn {
-  font-size: 26rpx;
-  color: #1b5e4b;
-  padding: 8rpx 6rpx;
-}
-.bar-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #20262b;
-}
 .player {
   flex: 1;
-  padding: 16rpx 32rpx 40rpx;
+  padding: 24rpx 32rpx 40rpx;
   display: flex;
   flex-direction: column;
 }

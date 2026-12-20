@@ -48,10 +48,10 @@ describe('备份编解码', () => {
     expect(info.words).toEqual(SAMPLE)
   })
 
-  it('剪贴板里是别的内容时，报错而不是把进度写坏', async () => {
+  it('内容不是备份文件时，报错而不是把进度写坏', async () => {
     const { decodeBackup } = await loadBackup()
     expect(() => decodeBackup('https://example.com/abc')).toThrow()
-    expect(() => decodeBackup('')).toThrow('剪贴板是空的')
+    expect(() => decodeBackup('')).toThrow('备份内容是空的')
     expect(() => decodeBackup('CETV2:{"v":1,"m":{}}')).toThrow()
   })
 

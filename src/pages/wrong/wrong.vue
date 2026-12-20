@@ -1,12 +1,11 @@
 <template>
   <view class="page">
     <view class="head">
-      <view class="head-top">
-        <text class="head-btn" @tap="back">‹ 返回</text>
-        <text class="head-title">错词本</text>
+      <view class="head-row">
+        <text class="head-num">{{ count }}</text>
+        <text class="head-unit">个词答过「不认识」</text>
       </view>
-      <text class="head-num">{{ count }}<text class="head-unit"> 个词答过「不认识」</text></text>
-      <text class="head-sub">答对一次就从这里移出，不用手动整理</text>
+      <text class="head-sub">答对一次就自动移出，不用手动整理</text>
     </view>
 
     <view v-if="list.length" class="body">
@@ -84,12 +83,6 @@ function goStudy() {
   uni.navigateTo({ url: '/pages/study/study' })
 }
 
-function back() {
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/tab-bar/index/index' })
-  })
-}
-
 onShareAppMessage(() => ({
   title: shareTitle.value,
   path: '/pages/wrong/wrong'
@@ -126,46 +119,29 @@ onUnload(() => {
 }
 
 .head {
-  padding: 20rpx 32rpx 28rpx;
+  padding: 36rpx 32rpx 32rpx;
   background: linear-gradient(160deg, #1b5e4b 0%, #2b7a62 100%);
   border-bottom-left-radius: 32rpx;
   border-bottom-right-radius: 32rpx;
 }
-.head-top {
+.head-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.head-btn {
-  font-size: 26rpx;
-  color: #fff;
-  padding: 8rpx 4rpx;
-  min-width: 80rpx;
-}
-.head-btn.ghost {
-  opacity: 0;
-}
-.head-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #fff;
+  align-items: baseline;
+  gap: 12rpx;
 }
 .head-num {
-  display: block;
-  margin-top: 20rpx;
-  font-size: 56rpx;
+  font-size: 60rpx;
   font-weight: 600;
   color: #fff;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 .head-unit {
   font-size: 22rpx;
-  font-weight: 400;
   color: rgba(255, 255, 255, 0.7);
 }
 .head-sub {
   display: block;
-  margin-top: 8rpx;
+  margin-top: 12rpx;
   font-size: 20rpx;
   color: rgba(255, 255, 255, 0.6);
 }

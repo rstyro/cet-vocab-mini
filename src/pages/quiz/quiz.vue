@@ -3,7 +3,6 @@
     <!-- 答题 -->
     <view v-if="!finished && hasQuestion" class="quiz">
       <view class="bar">
-        <text class="bar-btn" @tap="leave">‹ 返回</text>
         <text class="bar-title">{{ typeName }}</text>
         <text class="bar-pos">{{ index + 1 }} / {{ total }}</text>
       </view>
@@ -211,7 +210,7 @@ const typeName = computed(() => {
   return '听音辨词'
 })
 const shareTitle = computed(() => {
-  if (finished.value && total.value > 0) return `我在词汇速认${typeName.value}拿了 ${accuracy.value}%`
+  if (finished.value && total.value > 0) return `我在词汇速记${typeName.value}拿了 ${accuracy.value}%`
   return `来${typeName.value}测一测四级词汇`
 })
 
@@ -438,14 +437,9 @@ onUnload(() => {
 
 .bar {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 20rpx 32rpx 8rpx;
-}
-.bar-btn {
-  font-size: 26rpx;
-  color: #1b5e4b;
-  padding: 8rpx 6rpx;
+  padding: 24rpx 32rpx 8rpx;
 }
 .bar-title {
   font-size: 28rpx;

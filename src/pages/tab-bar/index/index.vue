@@ -2,7 +2,7 @@
   <view class="page">
     <view class="hero" :style="{ paddingTop: heroPadTop ? heroPadTop + 'px' : undefined }">
       <view class="hero-top">
-        <text class="brand">词汇速认</text>
+        <text class="brand">词汇速记</text>
         <text class="brand-sub">CET-4 · {{ view.total }} 词</text>
       </view>
 
@@ -290,9 +290,9 @@ const shareTitle = computed(() => {
   if (v.learned > 0) {
     const streak = stats.value.streak
     const tail = streak > 0 ? `连续打卡 ${streak} 天` : `已学 ${v.learned} 词`
-    return `词汇速认 · 四级词汇，${tail}`
+    return `词汇速记 · 四级词汇，${tail}`
   }
-  return `词汇速认 · 四级 ${v.total} 词，碎片时间背完`
+  return `词汇速记 · 四级 ${v.total} 词，碎片时间背完`
 })
 const percent = computed(() =>
   view.value.total ? Math.round((view.value.learned / view.value.total) * 100) : 0
