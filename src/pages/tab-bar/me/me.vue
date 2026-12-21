@@ -33,7 +33,7 @@
     <!-- 学习计划 -->
     <view class="card list">
       <view class="item" @tap="pickMode">
-        <view class="icon"><wd-icon name="settings" size="24rpx" /></view>
+        <view class="icon"><wd-icon name="settings" size="30rpx" /></view>
         <text class="item-text">学习模式</text>
         <text class="item-value">{{ view.modeName }}</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
@@ -57,7 +57,7 @@
         <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="goPhonetic">
-        <view class="icon"><wd-icon name="sound" size="24rpx" /></view>
+        <view class="icon"><wd-icon name="sound" size="30rpx" /></view>
         <text class="item-text">音标馆</text>
         <text class="item-value">已学 {{ phonemeProgress }}</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
@@ -67,25 +67,25 @@
     <!-- 错词与备份 -->
     <view class="card list">
       <view class="item" @tap="goWrong">
-        <view class="icon"><wd-icon name="book" size="28rpx" /></view>
+        <view class="icon"><wd-icon name="book" size="30rpx" /></view>
         <text class="item-text">错词本</text>
         <text class="item-value">{{ wrongN }} 个词</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="doExport">
-        <view class="icon"><wd-icon name="upload" size="24rpx" /></view>
+        <view class="icon"><wd-icon name="upload" size="30rpx" /></view>
         <text class="item-text">导出到聊天</text>
         <text class="item-value">发到自己的微信</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="doImport">
-        <view class="icon"><wd-icon name="download" size="24rpx" /></view>
+        <view class="icon"><wd-icon name="download" size="30rpx" /></view>
         <text class="item-text">从聊天恢复</text>
         <text class="item-value">选备份文件</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view v-if="localBackup" class="item" @tap="doRestoreLocal">
-        <view class="icon"><wd-icon name="refresh" size="28rpx" /></view>
+        <view class="icon"><wd-icon name="refresh" size="30rpx" /></view>
         <text class="item-text">从本机备份恢复</text>
         <text class="item-value">{{ localBackupText }}</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
@@ -95,7 +95,7 @@
     <!-- 分享 -->
     <view class="card list">
       <view class="item" @tap="goShareCard">
-        <view class="icon"><wd-icon name="image" size="28rpx" /></view>
+        <view class="icon"><wd-icon name="image" size="30rpx" /></view>
         <text class="item-text">分享卡片</text>
         <text class="item-value">打卡 / 单词卡片</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
@@ -111,12 +111,12 @@
     <!-- 其他 -->
     <view class="card list">
       <view class="item" @tap="confirmReset">
-        <view class="icon warn"><wd-icon name="delete" size="24rpx" /></view>
+        <view class="icon warn"><wd-icon name="delete" size="30rpx" /></view>
         <text class="item-text">清空学习记录</text>
         <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="aboutOpen = !aboutOpen">
-        <view class="icon"><wd-icon name="info" size="24rpx" /></view>
+        <view class="icon"><wd-icon name="info" size="30rpx" /></view>
         <text class="item-text">关于词库与复习规则</text>
         <text class="item-value">{{ aboutOpen ? '收起' : '展开' }}</text>
         <wd-icon class="arrow" :class="{ open: aboutOpen }" name="right" size="28rpx" />
@@ -559,18 +559,20 @@ onShow(() => {
 
 .card {
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 24rpx;
-  padding: 28rpx;
+  border: 1rpx solid #ece8de;
+  border-radius: 28rpx;
+  padding: 30rpx 28rpx;
+  box-shadow: 0 12rpx 30rpx rgba(24, 56, 44, 0.05);
 }
 
 .p-title {
-  font-size: 26rpx;
-  color: #8a9298;
+  font-size: 22rpx;
+  color: #a8aeb3;
+  letter-spacing: 2rpx;
 }
 .p-row {
   display: flex;
-  margin-top: 20rpx;
+  margin-top: 18rpx;
 }
 .p-item {
   flex: 1;
@@ -578,25 +580,32 @@ onShow(() => {
   flex-direction: column;
   gap: 6rpx;
 }
+.p-item + .p-item {
+  padding-left: 24rpx;
+  border-left: 1rpx solid #f3f1ea;
+}
 .p-num {
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: 600;
   color: #1b5e4b;
+  line-height: 1.1;
+  letter-spacing: 1rpx;
 }
 .p-label {
   font-size: 20rpx;
   color: #a8aeb3;
 }
 .p-bar {
-  height: 8rpx;
-  margin: 24rpx 0 14rpx;
-  background: #ece9e1;
+  height: 10rpx;
+  margin: 26rpx 0 16rpx;
+  background: #ece9e0;
   border-radius: 999rpx;
   overflow: hidden;
 }
 .p-bar-fill {
   height: 100%;
-  background: #1b5e4b;
+  min-width: 12rpx;
+  background: linear-gradient(90deg, #1b5e4b 0%, #2f7f66 100%);
   border-radius: 999rpx;
 }
 .p-foot {
@@ -628,11 +637,14 @@ onShow(() => {
   display: flex;
   align-items: center;
   gap: 20rpx;
-  height: 108rpx;
-  border-bottom: 1rpx solid #f1efe8;
+  height: 116rpx;
+  border-bottom: 1rpx solid #f3f1ea;
 }
 .item:last-child {
   border-bottom: none;
+}
+.item:active {
+  background: #fbfaf6;
 }
 .item-btn {
   width: 100%;
@@ -649,10 +661,11 @@ onShow(() => {
   border: none;
 }
 .icon {
-  width: 48rpx;
-  height: 48rpx;
-  border-radius: 50%;
-  background: #eaf2ee;
+  flex-shrink: 0;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(160deg, #eff6f2 0%, #e3efe9 100%);
   color: #1b5e4b;
   display: flex;
   align-items: center;
@@ -666,14 +679,15 @@ onShow(() => {
 .item-text {
   flex: 1;
   font-size: 28rpx;
-  color: #303640;
+  color: #262c31;
+  letter-spacing: 1rpx;
 }
 .item-value {
   font-size: 24rpx;
-  color: #8a9298;
+  color: #97a09d;
 }
 .arrow {
-  color: #c7ccd1;
+  color: #cbd0d4;
   transition: transform 0.2s;
 }
 .arrow.open {
@@ -689,12 +703,13 @@ onShow(() => {
   flex-direction: column;
   gap: 10rpx;
   padding-bottom: 24rpx;
-  border-bottom: 1rpx solid #f1efe8;
+  border-bottom: 1rpx solid #f3f1ea;
 }
 .about-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .about-sub {
   font-size: 22rpx;

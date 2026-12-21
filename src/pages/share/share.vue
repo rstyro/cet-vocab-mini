@@ -758,21 +758,24 @@ onShareTimeline(() => ({
 }
 .btn {
   height: 92rpx;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 28rpx;
+  letter-spacing: 1rpx;
 }
 .btn.primary {
-  background: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
   color: #fff;
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 0 12rpx 26rpx rgba(27, 94, 75, 0.24);
 }
 .btn.ghost {
   background: #fff;
-  border: 1rpx solid #d9ddd9;
+  border: 1rpx solid #ece8de;
   color: #4a5057;
+  box-shadow: 0 8rpx 20rpx rgba(24, 56, 44, 0.035);
 }
 .btn.ghost.busy {
   opacity: 0.6;

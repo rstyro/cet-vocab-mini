@@ -94,7 +94,9 @@
 
     <!-- 出不了题 -->
     <view v-else class="empty">
-      <wd-icon name="book" size="96rpx" color="#1b5e4b" />
+      <view class="empty-icon">
+        <wd-icon name="book" size="56rpx" color="#1b5e4b" />
+      </view>
       <text class="empty-title">词库音标不够出题</text>
       <text class="empty-sub">至少要有 {{ MIN_PHON_QUIZ_WORDS }} 个带音标的词才能开闯关</text>
       <view class="btn primary" @tap="goHall">去音标馆</view>
@@ -277,24 +279,26 @@ onUnload(() => {
   margin-top: 20rpx;
 }
 .track {
-  height: 8rpx;
-  background: #ece9e1;
+  height: 10rpx;
+  background: #ece9e0;
   border-radius: 999rpx;
   overflow: hidden;
 }
 .fill {
   height: 100%;
-  background: #1b5e4b;
+  min-width: 12rpx;
+  background: linear-gradient(90deg, #1b5e4b 0%, #2f7f66 100%);
   border-radius: 999rpx;
   transition: width 0.25s;
 }
 
 .prompt {
   margin-top: 28rpx;
-  padding: 44rpx 28rpx;
+  padding: 48rpx 28rpx;
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 24rpx;
+  border: 1rpx solid #ece8de;
+  border-radius: 32rpx;
+  box-shadow: 0 18rpx 44rpx rgba(24, 56, 44, 0.07);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -303,21 +307,23 @@ onUnload(() => {
 .prompt-hint {
   font-size: 22rpx;
   color: #8a9298;
+  letter-spacing: 1rpx;
 }
 .prompt-main {
   font-size: 60rpx;
   font-weight: 600;
   color: #1b5e4b;
   line-height: 1.25;
+  letter-spacing: 2rpx;
   text-align: center;
 }
 .prompt-main.word {
   font-size: 56rpx;
-  color: #20262b;
+  color: #1f2529;
 }
 .prompt-sub {
   font-size: 26rpx;
-  color: #8a9298;
+  color: #6b7379;
 }
 
 .options {
@@ -332,26 +338,34 @@ onUnload(() => {
   gap: 18rpx;
   padding: 28rpx 24rpx;
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 20rpx;
+  border: 1rpx solid #ece8de;
+  border-radius: 22rpx;
+  box-shadow: 0 8rpx 20rpx rgba(24, 56, 44, 0.035);
+  transition: transform 0.15s ease;
+}
+.option:active {
+  transform: scale(0.99);
 }
 .option.right {
-  background: #eaf2ee;
+  background: #eaf4ef;
   border-color: #1b5e4b;
+  box-shadow: 0 10rpx 24rpx rgba(27, 94, 75, 0.12);
 }
 .option.wrong {
   background: #fbeeec;
   border-color: #c0392b;
+  box-shadow: none;
 }
 .option.dim {
-  opacity: 0.55;
+  opacity: 0.5;
+  box-shadow: none;
 }
 .idx {
   width: 44rpx;
   height: 44rpx;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #f3f1ea;
+  background: #f2f0e9;
   color: #8a9298;
   font-size: 22rpx;
   display: flex;
@@ -380,10 +394,11 @@ onUnload(() => {
 
 .reveal {
   margin-top: 24rpx;
-  padding: 24rpx;
+  padding: 26rpx 24rpx;
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 20rpx;
+  border: 1rpx solid #ece8de;
+  border-radius: 24rpx;
+  box-shadow: 0 12rpx 30rpx rgba(24, 56, 44, 0.05);
   display: flex;
   flex-direction: column;
   gap: 12rpx;
@@ -396,7 +411,8 @@ onUnload(() => {
 .reveal-word {
   font-size: 32rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .reveal-phon {
   flex: 1;
@@ -436,10 +452,13 @@ onUnload(() => {
 .next {
   flex-shrink: 0;
   padding: 18rpx 40rpx;
-  background: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
   color: #fff;
   font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
   border-radius: 999rpx;
+  box-shadow: 0 10rpx 22rpx rgba(27, 94, 75, 0.22);
 }
 
 /* 成绩 */
@@ -453,7 +472,8 @@ onUnload(() => {
   margin-top: 20rpx;
   font-size: 44rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .done-sub {
   margin-top: 10rpx;
@@ -464,10 +484,11 @@ onUnload(() => {
 .weak-card {
   width: 100%;
   margin-top: 32rpx;
-  padding: 24rpx;
+  padding: 26rpx;
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 20rpx;
+  border: 1rpx solid #ece8de;
+  border-radius: 26rpx;
+  box-shadow: 0 14rpx 34rpx rgba(24, 56, 44, 0.06);
   display: flex;
   flex-direction: column;
   gap: 18rpx;
@@ -477,6 +498,7 @@ onUnload(() => {
   font-size: 24rpx;
   font-weight: 600;
   color: #b57a1e;
+  letter-spacing: 1rpx;
 }
 .weak-row {
   display: flex;
@@ -515,20 +537,24 @@ onUnload(() => {
 }
 .btn {
   height: 92rpx;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   font-size: 28rpx;
+  letter-spacing: 1rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .btn.ghost {
   background: #fff;
-  border: 1rpx solid #e6e3da;
+  border: 1rpx solid #ece8de;
   color: #1b5e4b;
+  box-shadow: 0 8rpx 20rpx rgba(24, 56, 44, 0.035);
 }
 .btn.primary {
-  background: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
   color: #fff;
+  font-weight: 600;
+  box-shadow: 0 12rpx 26rpx rgba(27, 94, 75, 0.24);
 }
 .btn-share {
   width: 100%;
@@ -549,10 +575,23 @@ onUnload(() => {
   align-items: center;
   gap: 16rpx;
 }
+.empty-icon {
+  width: 132rpx;
+  height: 132rpx;
+  margin-bottom: 8rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(160deg, #eff6f2 0%, #dfeee7 100%);
+  border: 1rpx solid #e3ece7;
+  box-shadow: 0 14rpx 30rpx rgba(24, 56, 44, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .empty-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .empty-sub {
   font-size: 22rpx;

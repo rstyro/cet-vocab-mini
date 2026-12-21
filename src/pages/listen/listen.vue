@@ -1,7 +1,9 @@
 <template>
   <view class="page">
     <view v-if="!total" class="empty">
-      <wd-icon name="headset" size="84rpx" color="#1b5e4b" />
+      <view class="empty-icon">
+        <wd-icon name="headset" size="56rpx" color="#1b5e4b" />
+      </view>
       <text class="empty-title">今天还没有要听的词</text>
       <text class="empty-sub">先去学几个词，或者等复习词到期再来</text>
       <view class="btn primary" @tap="goStudy">去学习</view>
@@ -244,22 +246,24 @@ onUnload(() => {
 .meta-pos {
   font-size: 26rpx;
   font-weight: 600;
-  color: #303640;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .meta-hint {
   font-size: 20rpx;
   color: #a8aeb3;
 }
 .track {
-  height: 8rpx;
+  height: 10rpx;
   margin-top: 16rpx;
-  background: #e6e3da;
+  background: #ece9e0;
   border-radius: 999rpx;
   overflow: hidden;
 }
 .fill {
   height: 100%;
-  background: #1b5e4b;
+  min-width: 12rpx;
+  background: linear-gradient(90deg, #1b5e4b 0%, #2f7f66 100%);
   border-radius: 999rpx;
   transition: width 0.25s;
 }
@@ -268,11 +272,14 @@ onUnload(() => {
   margin-top: 28rpx;
   padding: 32rpx 28rpx 28rpx;
   background: #fff;
-  border: 1rpx solid #e6e3da;
-  border-radius: 28rpx;
-  box-shadow: 0 12rpx 32rpx rgba(27, 94, 75, 0.06);
+  border: 1rpx solid #ece8de;
+  border-radius: 32rpx;
+  box-shadow: 0 18rpx 44rpx rgba(24, 56, 44, 0.07);
   display: flex;
   flex-direction: column;
+}
+.card:active {
+  background: #fdfcf8;
 }
 .card-head {
   display: flex;
@@ -280,18 +287,24 @@ onUnload(() => {
   gap: 12rpx;
 }
 .kind {
+  flex-shrink: 0;
   font-size: 20rpx;
+  font-weight: 600;
   padding: 4rpx 14rpx;
   border-radius: 999rpx;
   background: #eef3f1;
-  color: #5b7d70;
+  color: #4c7166;
+  letter-spacing: 1rpx;
 }
 .badge {
+  flex-shrink: 0;
   font-size: 20rpx;
+  font-weight: 600;
   padding: 4rpx 14rpx;
   border-radius: 999rpx;
   background: #fbf1de;
   color: #b57a1e;
+  letter-spacing: 1rpx;
 }
 .word-wrap {
   margin-top: 36rpx;
@@ -301,9 +314,9 @@ onUnload(() => {
   gap: 14rpx;
 }
 .word {
-  font-size: 72rpx;
+  font-size: 76rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
   letter-spacing: 1rpx;
   line-height: 1.2;
   text-align: center;
@@ -311,12 +324,13 @@ onUnload(() => {
 }
 .phon {
   font-size: 28rpx;
-  color: #8a9298;
+  color: #97a09d;
+  letter-spacing: 1rpx;
 }
 .meaning {
   margin-top: 28rpx;
   padding-top: 24rpx;
-  border-top: 1rpx dashed #e6e3da;
+  border-top: 1rpx dashed #ece9e0;
   display: flex;
   flex-direction: column;
   gap: 10rpx;
@@ -354,15 +368,18 @@ onUnload(() => {
   text-align: center;
   padding: 12rpx 0;
   font-size: 24rpx;
-  color: #4a5057;
+  color: #5b7d70;
   background: #fff;
-  border: 1rpx solid #e6e3da;
+  border: 1rpx solid #ece8de;
   border-radius: 999rpx;
+  letter-spacing: 1rpx;
 }
 .rate-chip.on {
-  background: #1b5e4b;
-  border-color: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
+  border-color: transparent;
   color: #fff;
+  font-weight: 600;
+  box-shadow: 0 8rpx 18rpx rgba(27, 94, 75, 0.2);
 }
 
 .finished-tip {
@@ -382,39 +399,47 @@ onUnload(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   font-size: 28rpx;
+  letter-spacing: 1rpx;
 }
 .ctrl.side {
   flex: 1;
   height: 88rpx;
   background: #fff;
-  border: 1rpx solid #d9ddd9;
+  border: 1rpx solid #ece8de;
   color: #4a5057;
+  box-shadow: 0 8rpx 20rpx rgba(24, 56, 44, 0.04);
 }
 .ctrl.side.disabled {
   color: #c4c8cc;
+  background: #f6f4ee;
+  box-shadow: none;
 }
 .ctrl.main {
   flex: 1.4;
   height: 96rpx;
-  background: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
   color: #fff;
   font-size: 30rpx;
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: 0 12rpx 26rpx rgba(27, 94, 75, 0.24);
 }
 
 .btn {
   height: 92rpx;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 28rpx;
+  letter-spacing: 1rpx;
 }
 .btn.primary {
-  background: #1b5e4b;
+  background: linear-gradient(140deg, #1b5e4b 0%, #2b7a62 100%);
   color: #fff;
+  font-weight: 600;
+  box-shadow: 0 12rpx 26rpx rgba(27, 94, 75, 0.24);
 }
 
 .empty {
@@ -426,10 +451,23 @@ onUnload(() => {
   gap: 18rpx;
   padding: 0 64rpx 120rpx;
 }
+.empty-icon {
+  width: 132rpx;
+  height: 132rpx;
+  margin-bottom: 8rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(160deg, #eff6f2 0%, #dfeee7 100%);
+  border: 1rpx solid #e3ece7;
+  box-shadow: 0 14rpx 30rpx rgba(24, 56, 44, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .empty-title {
   font-size: 36rpx;
   font-weight: 600;
-  color: #20262b;
+  color: #1f2529;
+  letter-spacing: 1rpx;
 }
 .empty-sub {
   font-size: 24rpx;
