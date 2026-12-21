@@ -22,10 +22,11 @@
 
 ## 项目约定
 
-- **纯本地，无后端**：不接入后端接口或云开发，学习数据全部存 `uni.setStorageSync`（`cet4-progress-v2`、`cet4-plan-v1`、`cet4-day-v1`、`cet4-stat-v1`、`cet4-backup-v1`、`cet4-audio-v1` 等）。
+- **纯本地，无后端**：不接入后端接口或云开发，学习数据全部存 `uni.setStorageSync`（`cet4-progress-v2`、`cet4-plan-v1`、`cet4-day-v1`、`cet4-stat-v1`、`cet4-backup-v1`、`cet4-audio-v1`、`cet4-phonetic-v1` 等）。
 - **目标平台**：微信小程序（`mp-weixin`）为主，H5 仅用于本地预览和 UI 验证。
 - **组件**：新交互优先使用已安装的 wot-ui（`wd-*` 组件，easycom 自动注册）；功能入口就近放在对应 tab 页卡片内。
 - **音频**：统一使用 `src/utils/audio.ts` 的全局单例（InnerAudioContext）。语速设置存 `cet4-audio-v1`，可选 0.8x / 1.0x / 1.25x / 1.5x；页面隐藏或卸载时调用 `stopWord()`，卸载时再调用 `destroyAudio()`。
+- **音标数据**：`src/data/words.json` 第二列是 DJ 英式 IPA（`ː` 长音、`ˈ` `ˌ` 重音），不接受 `ei`/`ai`/`əu` 这类 ASCII 简化写法。改词库后依次跑 `node scripts/normalize-phon.mjs --write`（规范化，可反复跑）和 `node scripts/build-phoneme-words.mjs`（重建 `src/data/phonemeWords.ts` 例词索引）。音标教学文案手写在 `src/data/phonemes.ts`，例词不要手写。**拼读闯关**（`src/pages/phonetic/quiz.vue`）的题全部由 `src/composables/usePhoneticQuiz.ts` 从词库现算，不新增音频；音标切分/音节/重音统一走 `src/utils/ipa.ts`，不要在各页面自己写符号表。答错的音素记进 `cet4-phonetic-v1` 的 `weak`，`study.vue` 用 `weakHint()` 在卡片上提示口型。**音素单音**（`src/static/phonemes/*.mp3`，48 个共约 94KB，在主包）由 `scripts/build-phoneme-audio.mjs` 用 eSpeak-NG 合成，不手写、不联网；播放统一走 `src/utils/phonemeAudio.ts`，和单词的 `src/utils/audio.ts` 是两条通道，同一页面两者都用时先 `stop` 另一个。
 - **小测与听写规则**：四选一答对不升记忆盒（`answer(file, 'good', now, 'quiz')`），答错按不认识处理；听写拼对按正常认识升级记忆盒（默认 `card` 来源），拼错按不认识进错词本。
 - **样式**：背景 `#f6f5f1`、主色 `#1b5e4b`、强调色 `#f2d27a`，卡片白底 + `#e6e3da` 边框；页面底部适配安全区。
 - **常用校验**：`pnpm type-check`、`pnpm test`、`pnpm lint`、`pnpm build:mp-weixin`。

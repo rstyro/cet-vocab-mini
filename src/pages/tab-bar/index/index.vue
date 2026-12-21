@@ -110,6 +110,16 @@
         </view>
       </view>
 
+      <!-- 音标馆 -->
+      <view class="phon-entry" @tap="goPhonetic">
+        <view class="pe-left">
+          <text class="pe-title">音标馆</text>
+          <text class="pe-sub">48 个音标，配着你在背的词一起练</text>
+        </view>
+        <text class="pe-progress">{{ phonemeProgress }}</text>
+        <text class="pe-arrow">›</text>
+      </view>
+
       <!-- 搜词 -->
       <view class="search">
         <wd-search
@@ -251,6 +261,7 @@ import {
 } from '@/composables/usePlan'
 import { memories } from '@/composables/useProgress'
 import { wrongCount } from '@/composables/useWrongBook'
+import { phonemeProgressText } from '@/composables/usePhonetic'
 import { pkgOf, searchWords, tagText } from '@/composables/useVocab'
 import { refreshStats, statsView } from '@/utils/analytics'
 import { playWord, stopWord, warmupAudio } from '@/utils/audio'
@@ -260,6 +271,7 @@ import { normalizePhon, splitMeaning } from '@/utils/word'
 const view = planView
 const stats = statsView
 const wrongN = wrongCount
+const phonemeProgress = phonemeProgressText
 const listenN = computed(() => buildListenList().length)
 
 /** 自定义导航栏整体下移到胶囊按钮下方（H5 没有胶囊，保持默认间距） */
@@ -436,6 +448,10 @@ function goListen() {
 
 function goShare() {
   uni.navigateTo({ url: '/pages/share/share' })
+}
+
+function goPhonetic() {
+  uni.navigateTo({ url: '/pages/phonetic/phonetic' })
 }
 
 function goReview() {
@@ -734,6 +750,45 @@ onHide(() => {
 .q-sub {
   font-size: 18rpx;
   color: #a8aeb3;
+}
+
+.phon-entry {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  background: #fff;
+  border: 1rpx solid #e6e3da;
+  border-radius: 20rpx;
+}
+.pe-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.pe-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #20262b;
+}
+.pe-sub {
+  font-size: 20rpx;
+  color: #a8aeb3;
+}
+.pe-progress {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #1b5e4b;
+  background: #eaf2ee;
+  border-radius: 999rpx;
+  padding: 6rpx 18rpx;
+}
+.pe-arrow {
+  font-size: 32rpx;
+  color: #c7ccd1;
 }
 
 .search {

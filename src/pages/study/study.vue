@@ -40,6 +40,17 @@
             <text class="rate-chip" @tap="cycleRate">语速 {{ rateLabel() }}</text>
           </view>
 
+          <view v-if="revealed && weakTip" class="phon-tip">
+            <text class="phon-tip-sym">/{{ weakTip.sym }}/</text>
+            <text class="phon-tip-text">{{ weakTip.mouth }}</text>
+            <image
+              class="phon-tip-play"
+              src="/static/images/icons/play.png"
+              mode="aspectFit"
+              @tap="listenWeak"
+            />
+          </view>
+
           <view v-if="revealed" class="meaning">
             <text v-for="(line, i) in meaningLines" :key="i" class="meaning-line">{{ line }}</text>
           </view>
@@ -170,6 +181,7 @@ import { computed, ref } from 'vue'
 import { onHide, onLoad, onShareAppMessage, onShareTimeline, onUnload } from '@dcloudio/uni-app'
 import type { Grade, WordMemory } from '@/composables/useProgress'
 import { answer, flushProgress, memories, restore } from '@/composables/useProgress'
+import { weakHint } from '@/composables/usePhonetic'
 import { buildSession, buildWrongSession, extendBatch, refreshPlan } from '@/composables/usePlan'
 import { glossOf } from '@/composables/useQuiz'
 import { tagText } from '@/composables/useVocab'
@@ -185,6 +197,7 @@ import {
   warmupAudio
 } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
+import { destroyPhoneme, playPhoneme, stopPhoneme } from '@/utils/phonemeAudio'
 import { formatDuration, normalizePhon, splitMeaning } from '@/utils/word'
 
 /** 本轮词单从哪来：今日计划 / 只复习到期词 / 错词本 */
@@ -241,6 +254,8 @@ const progressText = computed(
     `新词 ${stat.value.newDone}/${stat.value.newTotal} · 复习 ${stat.value.reviewDone}/${stat.value.reviewTotal}`
 )
 const meaningLines = computed(() => (current.value ? splitMeaning(current.value.row[2]) : []))
+/** 这个词里有拼读闯关练错过的音，就顺手提示一下口型 */
+const weakTip = computed(() => (current.value ? weakHint(current.value.row[1]) : null))
 const percent = computed(() =>
   queue.value.length ? Math.round((index.value / queue.value.length) * 100) : 0
 )
@@ -347,6 +362,16 @@ async function playCurrent() {
 
 function speak() {
   void playCurrent()
+}
+
+/** 听一下提示里的这个弱音本身怎么发 */
+function listenWeak() {
+  const tip = weakTip.value
+  if (!tip) return
+  stopWord()
+  playPhoneme(tip.sym).catch((err: Error) =>
+    uni.showToast({ title: err?.message || '音频没播出来', icon: 'none' })
+  )
 }
 
 function cycleRate() {
@@ -463,12 +488,15 @@ onShareTimeline(() => ({
 
 onHide(() => {
   stopWord()
+  stopPhoneme()
   flushProgress()
   flushStats()
 })
 onUnload(() => {
   stopWord()
+  stopPhoneme()
   destroyAudio()
+  destroyPhoneme()
   flushProgress()
   flushStats()
 })
@@ -636,6 +664,35 @@ onUnload(() => {
   color: #1b5e4b;
   background: #eef3f1;
   border-radius: 999rpx;
+}
+
+.phon-tip {
+  margin-top: 28rpx;
+  padding: 18rpx 20rpx;
+  background: #fbf1de;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+.phon-tip-sym {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #b57a1e;
+}
+.phon-tip-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  line-height: 1.55;
+  color: #8a6a2a;
+}
+.phon-tip-play {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .meaning {

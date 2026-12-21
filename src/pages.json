@@ -43,6 +43,20 @@
       }
     },
     {
+      "path": "pages/phonetic/phonetic",
+      "name": "phonetic",
+      "style": {
+        "navigationBarTitleText": "音标馆"
+      }
+    },
+    {
+      "path": "pages/phonetic/quiz",
+      "name": "phoneticQuiz",
+      "style": {
+        "navigationBarTitleText": "拼读闯关"
+      }
+    },
+    {
       "path": "pages/share/share",
       "name": "share",
       "style": {

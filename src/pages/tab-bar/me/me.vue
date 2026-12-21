@@ -56,6 +56,12 @@
         <text class="item-value">待学 {{ view.newRemainingToday }}</text>
         <text class="arrow">›</text>
       </view>
+      <view class="item" @tap="goPhonetic">
+        <view class="icon">◈</view>
+        <text class="item-text">音标馆</text>
+        <text class="item-value">已学 {{ phonemeProgress }}</text>
+        <text class="arrow">›</text>
+      </view>
     </view>
 
     <!-- 错词与备份 -->
@@ -250,6 +256,7 @@ import { computed, ref } from 'vue'
 import { onShareAppMessage, onShareTimeline, onShow } from '@dcloudio/uni-app'
 import { applyMemories, flushProgress, memories, useProgress } from '@/composables/useProgress'
 import { wrongCount } from '@/composables/useWrongBook'
+import { phonemeProgressText, resetPhonetic } from '@/composables/usePhonetic'
 import {
   DAILY_OPTIONS,
   MODE_LIST,
@@ -284,6 +291,7 @@ const view = planView
 const stats = statsView
 const total = statsTotal
 const wrongN = wrongCount
+const phonemeProgress = phonemeProgressText
 const localBackup = ref<LocalBackup | null>(readLocalBackup())
 const aboutOpen = ref(false)
 /** 记忆曲线的复习间隔，和 useProgress 里的排期保持一致 */
@@ -507,6 +515,10 @@ function openStudy() {
   uni.navigateTo({ url: '/pages/study/study' })
 }
 
+function goPhonetic() {
+  uni.navigateTo({ url: '/pages/phonetic/phonetic' })
+}
+
 function confirmReset() {
   if (view.value.learned === 0) {
     uni.showToast({ title: '还没有学习记录', icon: 'none' })
@@ -514,12 +526,13 @@ function confirmReset() {
   }
   uni.showModal({
     title: '清空学习记录',
-    content: `将忘记「已学 ${view.value.learned} 词」的全部记录，包括复习安排，此操作不可恢复。`,
+    content: `将忘记「已学 ${view.value.learned} 词」的全部记录，包括复习安排和音标进度，此操作不可恢复。`,
     confirmText: '清空',
     confirmColor: '#c0392b',
     success: (res) => {
       if (!res.confirm) return
       reset()
+      resetPhonetic()
       uni.showToast({ title: '已清空', icon: 'success' })
     }
   })

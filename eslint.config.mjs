@@ -76,5 +76,16 @@ export default tseslint.config(
       }
     }
   },
+  {
+    // 构建/数据脚本跑在 Node 里，不是小程序运行时
+    files: ['scripts/**/*.{js,mjs,cjs}'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        process: 'readonly',
+        console: 'readonly'
+      }
+    }
+  },
   prettier
 )

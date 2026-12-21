@@ -16,7 +16,17 @@ interface PagesConfig {
 
 const pagesConfig = pagesJson as PagesConfig
 
-export const ROUTE_NAMES = ['index', 'study', 'quiz', 'wrong', 'me', 'listen', 'share'] as const
+export const ROUTE_NAMES = [
+  'index',
+  'study',
+  'quiz',
+  'wrong',
+  'me',
+  'listen',
+  'phonetic',
+  'phoneticQuiz',
+  'share'
+] as const
 
 export type RouteName = (typeof ROUTE_NAMES)[number]
 
