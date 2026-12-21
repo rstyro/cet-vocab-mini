@@ -199,9 +199,9 @@ export function trackStudyEnd(
   if (stats.seconds > 0) bump(now, { seconds: Math.round(stats.seconds) })
 }
 
-/** 事件 4：小测结束（type：0 听音辨词 / 1 看词选义 / 2 混合 / 3 听写拼写） */
+/** 事件 4：小测结束（type：0 听音辨词 / 1 看词选义 / 2 混合 / 3 听写拼写 / 4 句子认词） */
 export function trackQuiz(
-  stats: { total: number; correct: number; type: 0 | 1 | 2 | 3; seconds: number },
+  stats: { total: number; correct: number; type: 0 | 1 | 2 | 3 | 4; seconds: number },
   now = Date.now()
 ) {
   report('quiz_finish', {

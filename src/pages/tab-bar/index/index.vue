@@ -148,6 +148,41 @@
         <wd-icon class="pe-arrow" name="right" size="32rpx" color="#c7ccd1" />
       </view>
 
+      <!-- 语法基础 -->
+      <view class="base-entry" hover-class="tap-hover" @tap="goGrammarBase">
+        <view class="pe-icon"><wd-icon name="book" size="40rpx" color="#1b5e4b" /></view>
+        <view class="pe-left">
+          <text class="pe-title">语法基础</text>
+          <text class="pe-sub">{{ grammarBaseSub }}</text>
+        </view>
+        <text class="pe-progress">{{ grammarBaseProgress }}</text>
+        <wd-icon name="right" size="32rpx" color="#c7ccd1" />
+      </view>
+
+      <!-- 语法结构 -->
+      <view class="gram-entry" hover-class="tap-hover" @tap="goGrammar">
+        <view class="pe-icon"><wd-icon name="edit" size="40rpx" color="#1b5e4b" /></view>
+        <view class="pe-left">
+          <text class="pe-title">语法结构</text>
+          <text class="pe-sub">非谓语、从句、虚拟语气，练句法规则</text>
+        </view>
+        <text class="pe-progress">{{ grammarProgress }}</text>
+        <wd-icon name="right" size="32rpx" color="#c7ccd1" />
+      </view>
+
+      <!-- 句子认词 -->
+      <view class="sent-entry" hover-class="tap-hover" @tap="goSentence">
+        <view class="pe-icon"><wd-icon name="message" size="40rpx" color="#1b5e4b" /></view>
+        <view class="pe-left">
+          <text class="pe-title">句子认词</text>
+          <text class="pe-sub">把词放回句子里，练搭配和同义替换</text>
+        </view>
+        <text class="pe-progress">{{ sentenceProgress }}</text>
+        <wd-icon name="right" size="32rpx" color="#c7ccd1" />
+      </view>
+
+
+
       <!-- 搜词 -->
       <view class="search">
         <wd-search
@@ -296,6 +331,8 @@ import {
 } from '@/composables/usePlan'
 import { memories } from '@/composables/useProgress'
 import { wrongCount } from '@/composables/useWrongBook'
+import { grammarProgressText, sentenceProgressText } from '@/composables/useSentenceQuiz'
+import { GRAMMAR_TOTAL } from '@/data/grammar'
 import { phonemeProgressText } from '@/composables/usePhonetic'
 import { pkgOf, searchWords, tagText } from '@/composables/useVocab'
 import { refreshStats, statsView } from '@/utils/analytics'
@@ -308,6 +345,11 @@ const stats = statsView
 const wrongN = wrongCount
 const phonemeProgress = phonemeProgressText
 const listenN = computed(() => buildListenList().length)
+const sentenceProgress = sentenceProgressText
+const grammarProgress = grammarProgressText
+/** 语法基础是纯讲解页，没有进度，只显示条目数 */
+const grammarBaseProgress = `${GRAMMAR_TOTAL} 条`
+const grammarBaseSub = `主语谓语介词是什么，${GRAMMAR_TOTAL} 条认全`
 
 /** 自定义导航栏整体下移到胶囊按钮下方（H5 没有胶囊，保持默认间距） */
 const heroPadTop = ref(0)
@@ -467,6 +509,20 @@ function start() {
 
 function goQuiz() {
   uni.navigateTo({ url: '/pages/quiz/quiz?type=listen' })
+}
+
+function goSentence() {
+  uni.navigateTo({ url: '/pages/sentence/sentence' })
+}
+
+/** 语法结构和句子认词共用一个页面，靠 tag 参数切成另一个模式 */
+function goGrammar() {
+  uni.navigateTo({ url: '/pages/sentence/sentence?tag=grammar' })
+}
+
+/** 语法基础只是讲解，没有进度，进去了自己看 */
+function goGrammarBase() {
+  uni.navigateTo({ url: '/pages/grammar/grammar' })
 }
 
 function goSpell() {
@@ -914,7 +970,10 @@ onHide(() => {
   color: #a8aeb3;
 }
 
-.phon-entry {
+.phon-entry,
+.sent-entry,
+.gram-entry,
+.base-entry {
   display: flex;
   align-items: center;
   gap: 18rpx;
@@ -925,6 +984,11 @@ onHide(() => {
   border-radius: 26rpx;
   box-shadow: 0 8rpx 24rpx rgba(24, 56, 44, 0.045);
   transition: transform 0.15s ease;
+}
+.sent-entry .pe-icon,
+.gram-entry .pe-icon,
+.base-entry .pe-icon {
+  background: linear-gradient(160deg, #eff6f2 0%, #e3efe9 100%);
 }
 .pe-icon {
   flex-shrink: 0;

@@ -20,11 +20,13 @@ export const ROUTE_NAMES = [
   'index',
   'study',
   'quiz',
+  'sentence',
   'wrong',
   'me',
   'listen',
   'phonetic',
   'phoneticQuiz',
+  'grammar',
   'share'
 ] as const
 

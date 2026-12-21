@@ -29,6 +29,13 @@
       }
     },
     {
+      "path": "pages/sentence/sentence",
+      "name": "sentence",
+      "style": {
+        "navigationBarTitleText": "句子认词"
+      }
+    },
+    {
       "path": "pages/wrong/wrong",
       "name": "wrong",
       "style": {
@@ -54,6 +61,13 @@
       "name": "phoneticQuiz",
       "style": {
         "navigationBarTitleText": "拼读闯关"
+      }
+    },
+    {
+      "path": "pages/grammar/grammar",
+      "name": "grammar",
+      "style": {
+        "navigationBarTitleText": "语法基础"
       }
     },
     {
