@@ -27,7 +27,7 @@
     </view>
 
     <view v-else class="empty">
-      <image class="empty-emoji" src="/static/images/icons/book.png" mode="aspectFit" />
+      <wd-icon name="book" size="84rpx" color="#1b5e4b" />
       <text class="empty-title">错词本是空的</text>
       <text class="empty-sub">答「不认识」的词会自动记到这里，答对一次就移出</text>
       <view class="empty-btn" @tap="goStudy">去学今天的词</view>
@@ -217,10 +217,6 @@ onUnload(() => {
   justify-content: center;
   gap: 14rpx;
   padding: 80rpx 60rpx;
-}
-.empty-emoji {
-  width: 84rpx;
-  height: 84rpx;
 }
 .empty-title {
   font-size: 34rpx;

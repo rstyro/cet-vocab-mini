@@ -17,7 +17,7 @@
         <template v-if="isSpell">
           <text class="prompt-hint">听发音，结合释义拼出单词</text>
           <view class="play spell-play" @tap="speak">
-            <image class="play-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
+            <wd-icon name="headset" size="60rpx" color="#1b5e4b" />
             <text class="play-text">{{ playing ? '正在播放' : '点击播放' }}</text>
           </view>
           <text v-if="spellGloss" class="spell-gloss">{{ spellGloss }}</text>
@@ -25,7 +25,7 @@
         <template v-else-if="current && current.type === 'listen'">
           <text class="prompt-hint">听发音，选出正确的中文意思</text>
           <view class="play" @tap="speak">
-            <image class="play-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
+            <wd-icon name="headset" size="60rpx" color="#1b5e4b" />
             <text class="play-text">{{ playing ? '正在播放' : '点击播放' }}</text>
           </view>
         </template>
@@ -83,10 +83,10 @@
 
     <!-- 成绩 -->
     <view v-else-if="finished && total > 0" class="done">
-      <image
-        class="done-emoji"
-        :src="accuracy >= 80 ? '/static/images/icons/check.png' : '/static/images/icons/pencil.png'"
-        mode="aspectFit"
+      <wd-icon
+        :name="accuracy >= 80 ? 'check-circle' : 'edit'"
+        size="92rpx"
+        color="#1b5e4b"
       />
       <text class="done-title">正确率 {{ accuracy }}%</text>
       <text class="done-sub"
@@ -116,10 +116,10 @@
 
     <!-- 词太少 -->
     <view v-else class="empty">
-      <image
-        class="empty-emoji"
-        :src="isSpell ? '/static/images/icons/pencil.png' : '/static/images/icons/ear.png'"
-        mode="aspectFit"
+      <wd-icon
+        :name="isSpell ? 'edit' : 'headset'"
+        size="84rpx"
+        color="#1b5e4b"
       />
       <text class="empty-title">{{ isSpell ? '先学几个词再来听写' : '先学几个词再来测' }}</text>
       <text class="empty-sub">{{
@@ -503,10 +503,6 @@ onUnload(() => {
 .spell-play {
   padding: 28rpx 72rpx;
 }
-.play-icon {
-  width: 60rpx;
-  height: 60rpx;
-}
 .play-text {
   font-size: 22rpx;
   color: #8a9298;
@@ -651,10 +647,6 @@ onUnload(() => {
   align-items: center;
   padding: 100rpx 32rpx 60rpx;
 }
-.done-emoji {
-  width: 92rpx;
-  height: 92rpx;
-}
 .done-title {
   margin-top: 20rpx;
   font-size: 44rpx;
@@ -738,10 +730,6 @@ onUnload(() => {
   justify-content: center;
   gap: 18rpx;
   padding: 0 64rpx 120rpx;
-}
-.empty-emoji {
-  width: 84rpx;
-  height: 84rpx;
 }
 .empty-title {
   font-size: 36rpx;

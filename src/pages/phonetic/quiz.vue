@@ -31,13 +31,13 @@
         >
           <text class="idx">{{ LETTERS[i] }}</text>
           <text class="opt-text">{{ opt.label }}</text>
-          <image
+          <view
             v-if="showResult && opt.row"
             class="opt-play"
-            src="/static/images/icons/play.png"
-            mode="aspectFit"
             @tap.stop="speak(opt.row)"
-          />
+          >
+            <wd-icon name="play-circle" size="40rpx" color="#1b5e4b" />
+          </view>
         </view>
       </view>
 
@@ -45,12 +45,9 @@
         <view class="reveal-row">
           <text class="reveal-word">{{ current.row[0] }}</text>
           <text class="reveal-phon">/{{ normalizePhon(current.row[1]) }}/</text>
-          <image
-            class="reveal-play"
-            src="/static/images/icons/play.png"
-            mode="aspectFit"
-            @tap="speak(current.row)"
-          />
+          <view class="reveal-play" @tap="speak(current.row)">
+            <wd-icon name="play-circle" size="44rpx" color="#1b5e4b" />
+          </view>
         </view>
         <text class="reveal-explain">{{ current.explain }}</text>
       </view>
@@ -68,10 +65,10 @@
 
     <!-- 成绩 -->
     <view v-else-if="finished && total > 0" class="done">
-      <image
-        class="done-emoji"
-        :src="accuracy >= 80 ? '/static/images/icons/check.png' : '/static/images/icons/pencil.png'"
-        mode="aspectFit"
+      <wd-icon
+        :name="accuracy >= 80 ? 'check-circle' : 'edit'"
+        size="96rpx"
+        color="#1b5e4b"
       />
       <text class="done-title">正确率 {{ accuracy }}%</text>
       <text class="done-sub">答对 {{ correctCount }} / {{ total }} · 用时 {{ durationText }}</text>
@@ -84,12 +81,6 @@
             <text class="weak-mouth">{{ w.mouth }}</text>
             <text class="weak-count">错过 {{ w.n }} 次</text>
           </view>
-          <image
-            class="weak-play"
-            src="/static/images/icons/play.png"
-            mode="aspectFit"
-            @tap="listenPhoneme(w.sym)"
-          />
         </view>
       </view>
 
@@ -103,7 +94,7 @@
 
     <!-- 出不了题 -->
     <view v-else class="empty">
-      <image class="empty-emoji" src="/static/images/icons/book.png" mode="aspectFit" />
+      <wd-icon name="book" size="96rpx" color="#1b5e4b" />
       <text class="empty-title">词库音标不够出题</text>
       <text class="empty-sub">至少要有 {{ MIN_PHON_QUIZ_WORDS }} 个带音标的词才能开闯关</text>
       <view class="btn primary" @tap="goHall">去音标馆</view>
@@ -123,7 +114,6 @@ import {
 import { flushPhonetic, recordWeak, weakTop } from '@/composables/usePhonetic'
 import { destroyAudio, playWord, stopWord } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
-import { destroyPhoneme, playPhoneme, stopPhoneme } from '@/utils/phonemeAudio'
 import { formatDuration, normalizePhon } from '@/utils/word'
 
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -202,17 +192,8 @@ function start() {
 }
 
 function speak(row: WordRow) {
-  stopPhoneme()
   void playWord(row).catch((err: Error) =>
     uni.showToast({ title: err?.message || '音频没加载出来', icon: 'none' })
-  )
-}
-
-/** 结算页听一下该补的音本身怎么发 */
-function listenPhoneme(sym: string) {
-  stopWord()
-  playPhoneme(sym).catch((err: Error) =>
-    uni.showToast({ title: err?.message || '音频没播出来', icon: 'none' })
   )
 }
 
@@ -253,15 +234,12 @@ onShareTimeline(() => ({
 
 onHide(() => {
   stopWord()
-  stopPhoneme()
   flushPhonetic()
 })
 
 onUnload(() => {
   stopWord()
-  stopPhoneme()
   destroyAudio()
-  destroyPhoneme()
   flushPhonetic()
 })
 </script>
@@ -395,9 +373,9 @@ onUnload(() => {
   color: #303640;
 }
 .opt-play {
-  width: 40rpx;
-  height: 40rpx;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
 }
 
 .reveal {
@@ -426,8 +404,9 @@ onUnload(() => {
   color: #5b7d70;
 }
 .reveal-play {
-  width: 44rpx;
-  height: 44rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
 }
 .reveal-explain {
   font-size: 23rpx;
@@ -469,10 +448,6 @@ onUnload(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-.done-emoji {
-  width: 96rpx;
-  height: 96rpx;
 }
 .done-title {
   margin-top: 20rpx;
@@ -530,12 +505,6 @@ onUnload(() => {
   font-size: 20rpx;
   color: #a8aeb3;
 }
-.weak-play {
-  width: 40rpx;
-  height: 40rpx;
-  flex-shrink: 0;
-  align-self: center;
-}
 
 .done-actions {
   width: 100%;
@@ -579,10 +548,6 @@ onUnload(() => {
   flex-direction: column;
   align-items: center;
   gap: 16rpx;
-}
-.empty-emoji {
-  width: 96rpx;
-  height: 96rpx;
 }
 .empty-title {
   font-size: 32rpx;

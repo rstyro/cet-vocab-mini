@@ -79,32 +79,32 @@
       <!-- 快捷入口 -->
       <view class="quick">
         <view class="q-item" @tap="goQuiz">
-          <image class="q-icon" src="/static/images/icons/ear.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="headset" size="52rpx" color="#1b5e4b" />
           <text class="q-title">听音辨词</text>
           <text class="q-sub">10 题</text>
         </view>
         <view class="q-item" @tap="goSpell">
-          <image class="q-icon" src="/static/images/icons/pencil.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="edit" size="52rpx" color="#1b5e4b" />
           <text class="q-title">听写拼写</text>
           <text class="q-sub">拼 10 词</text>
         </view>
         <view class="q-item" :class="{ off: !listenN }" @tap="goListen">
-          <image class="q-icon" src="/static/images/icons/play.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="play-circle" size="52rpx" color="#1b5e4b" />
           <text class="q-title">听词连播</text>
           <text class="q-sub">{{ listenN ? `${listenN} 词` : '暂无词' }}</text>
         </view>
         <view class="q-item" :class="{ off: !view.due }" @tap="goReview">
-          <image class="q-icon" src="/static/images/icons/review.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="refresh" size="52rpx" color="#1b5e4b" />
           <text class="q-title">只复习</text>
           <text class="q-sub">{{ view.due ? `${view.due} 个到期` : '暂无到期' }}</text>
         </view>
         <view class="q-item" :class="{ off: !wrongN }" @tap="goWrong">
-          <image class="q-icon" src="/static/images/icons/book.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="book" size="52rpx" color="#1b5e4b" />
           <text class="q-title">错词本</text>
           <text class="q-sub">{{ wrongN ? `${wrongN} 个词` : '还没有错词' }}</text>
         </view>
         <view class="q-item" @tap="goShare">
-          <image class="q-icon" src="/static/images/icons/image.png" mode="aspectFit" />
+          <wd-icon class="q-icon" name="image" size="52rpx" color="#1b5e4b" />
           <text class="q-title">分享卡片</text>
           <text class="q-sub">打卡 / 单词</text>
         </view>
@@ -117,7 +117,7 @@
           <text class="pe-sub">48 个音标，配着你在背的词一起练</text>
         </view>
         <text class="pe-progress">{{ phonemeProgress }}</text>
-        <text class="pe-arrow">›</text>
+        <wd-icon class="pe-arrow" name="right" size="32rpx" color="#c7ccd1" />
       </view>
 
       <!-- 搜词 -->
@@ -738,8 +738,6 @@ onHide(() => {
   opacity: 0.6;
 }
 .q-icon {
-  width: 52rpx;
-  height: 52rpx;
   margin-bottom: 4rpx;
 }
 .q-title {
@@ -787,8 +785,7 @@ onHide(() => {
   padding: 6rpx 18rpx;
 }
 .pe-arrow {
-  font-size: 32rpx;
-  color: #c7ccd1;
+  flex-shrink: 0;
 }
 
 .search {

@@ -16,7 +16,12 @@ export interface Phoneme {
   /** 音标符号，如 `iː`、`tʃ` */
   sym: string
   group: PhonemeGroup
-  /** 中文近似，只是入门拐杖，末尾注明长短松紧 */
+  /**
+   * 中文谐音，宫格里直接显示的短标签。
+   * 规则：一律给一个能读出声的字 + 括号里补口型/清浊（如 `丝（咬舌，浊）`），
+   * 不要写「唇齿浊音」这类纯术语——学生照着读不出来。括号里也不要带出这个
+   * 音素之外的元音，否则会多读一个音节（比如 /w/ 写成「哇」就会被读成「w-a」）。
+   */
   chinese: string
   /** 口型提示，一句话说完怎么做 */
   mouth: string
@@ -57,7 +62,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'e',
     group: 'mono',
-    chinese: '诶（短，只发前半）',
+    chinese: '诶（短）',
     mouth: '嘴角微向两边拉，舌前部半抬，开口比 ɪ 大一些。',
     trap: '不要读成「诶依」的双元音，只发前半截。',
     pairs: [
@@ -125,7 +130,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'uː',
     group: 'mono',
-    chinese: '乌（长，圆唇用力）',
+    chinese: '乌（长，紧）',
     mouth: '双唇收圆并用力前突，舌后部抬高，声音拉长。',
     trap: '和 ʊ 差在唇的紧张度与长度，fool 和 full 不是一回事。',
     pairs: [
@@ -183,7 +188,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'ɔɪ',
     group: 'diph',
-    chinese: '奥一',
+    chinese: '哦衣',
     mouth: '从圆唇的 ɔ 滑向 ɪ，唇形由圆变扁。',
     trap: 'boy、voice 里的音，别拆成两个独立音节。',
     pairs: [['boil', 'bile']]
@@ -296,7 +301,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'v',
     group: 'cons',
-    chinese: '夫（振动）',
+    chinese: '夫（咬唇，浊）',
     mouth: '唇齿位置同 f，声带振动。',
     trap: '最容易错成 w；very 不是「威瑞」，上齿要咬住下唇。',
     pair: 'f',
@@ -317,16 +322,16 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'z',
     group: 'cons',
-    chinese: '兹（振动）',
+    chinese: '丝（浊）',
     mouth: '口型同 s，声带振动。',
-    trap: '复数和三单的 s 常读 z，bags 的尾巴是「兹」不是「丝」。',
+    trap: '复数和三单的 s 常读 z，bags 的尾巴要振动，别读成清音的「丝」。',
     pair: 's',
     pairs: [['zip', 'sip']]
   },
   {
     sym: 'θ',
     group: 'cons',
-    chinese: '咬舌的「丝」',
+    chinese: '丝（咬舌，清）',
     mouth: '舌尖轻放在上下齿之间，气流从齿缝擦出，不振动。',
     trap: '不要用 s 代替；think 不是 sink，three 不是「斯瑞」。',
     pair: 'ð',
@@ -338,7 +343,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'ð',
     group: 'cons',
-    chinese: '咬舌的「兹」',
+    chinese: '丝（咬舌，浊）',
     mouth: '舌位同 θ，声带振动。',
     trap: 'the、this、they 的开头，别读成 z 或 d。',
     pair: 'θ',
@@ -382,18 +387,22 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'tr',
     group: 'cons',
-    chinese: '戳（卷舌）',
-    mouth: 't 与 r 快速连发，双唇略圆。',
-    trap: 'tree 是一个音节，别拆成「特-瑞」。',
+    chinese: 't+r 连发',
+    mouth:
+      '它不是一个音，是两个：先发 t——舌尖顶住上齿龈、短促爆破送气；舌尖马上卷起来发 r（卷起但别碰上腭，双唇略圆）。两个动作接在一口气里，中间不塞任何元音。',
+    trap:
+      'tree 只有一个音节。读成「特-瑞」是把 t 后面塞了个 ə，读成中文「戳」是把舌尖卷上去摩擦了——两种都错。自测：慢速拆成 t…r… 没问题后逐渐加速，加不出元音才算对。',
     pair: 'dr',
     pairs: [['try', 'dry']]
   },
   {
     sym: 'dr',
     group: 'cons',
-    chinese: '捉（卷舌）',
-    mouth: 'd 与 r 快速连发，双唇略圆。',
-    trap: 'dream 别读成「德-瑞姆」。',
+    chinese: 'd+r 连发',
+    mouth:
+      '同样两个音：先发 d——舌尖顶住上齿龈、放开时不送气但声带要振动；舌尖马上卷起来发 r，中间不塞元音。',
+    trap:
+      'dream 别读成「德-瑞姆」，也别读成中文「卓」。「卓」是卷舌摩擦还带 uo，等于两个音节；d 的浊在滑向 r 时不能松掉。',
     pair: 'tr',
     pairs: [['dry', 'try']]
   },
@@ -409,7 +418,7 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'dz',
     group: 'cons',
-    chinese: '兹（连发）',
+    chinese: '次（振动）',
     mouth: 'd 与 z 快速连发。',
     trap: 'kids、goods 的尾巴，比单独的 z 更短促。',
     pair: 'ts',
@@ -460,22 +469,22 @@ export const PHONEMES: readonly Phoneme[] = [
   {
     sym: 'r',
     group: 'cons',
-    chinese: '（卷舌近音）',
+    chinese: '日（卷舌，轻）',
     mouth: '舌尖卷起靠近齿龈后但不接触，双唇略圆。',
-    trap: '不要卷成中文「儿」，舌尖也不能碰到上颚，否则会发成 l。',
+    trap: '不要卷成中文「儿」，舌尖也不能碰到上颚或擦出「日」的摩擦声，否则会发成 l。',
     pairs: [['right', 'light']]
   },
   {
     sym: 'j',
     group: 'cons',
-    chinese: '耶（开头）',
+    chinese: '衣（开头）',
     mouth: '舌前部抬向硬腭，快速滑向后面的元音。',
     trap: 'yes、year 的开头，很短，不要拖成「衣」再起音。'
   },
   {
     sym: 'w',
     group: 'cons',
-    chinese: '哇（开头）',
+    chinese: '乌（开头）',
     mouth: '双唇收圆前突，再快速滑向元音。',
     trap: '和 v 的区别是双唇不碰上齿，west 不是 vest。',
     pairs: [['west', 'vest']]

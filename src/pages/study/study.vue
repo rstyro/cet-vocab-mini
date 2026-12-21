@@ -28,7 +28,7 @@
             <text class="word">{{ current.row[0] }}</text>
             <view class="phon-row">
               <text class="phon">/{{ normalizePhon(current.row[1]) }}/</text>
-              <image class="speaker" src="/static/images/icons/play.png" mode="aspectFit" />
+              <wd-icon class="speaker" name="play-circle" size="32rpx" color="#1b5e4b" />
             </view>
           </view>
 
@@ -43,12 +43,6 @@
           <view v-if="revealed && weakTip" class="phon-tip">
             <text class="phon-tip-sym">/{{ weakTip.sym }}/</text>
             <text class="phon-tip-text">{{ weakTip.mouth }}</text>
-            <image
-              class="phon-tip-play"
-              src="/static/images/icons/play.png"
-              mode="aspectFit"
-              @tap="listenWeak"
-            />
           </view>
 
           <view v-if="revealed" class="meaning">
@@ -89,10 +83,10 @@
         <view class="badge">
           <view class="badge-ring" />
           <view class="badge-core" :class="{ ok: hasTask }">
-            <image
-              class="badge-icon"
-              :src="hasTask ? '/static/images/icons/check.png' : '/static/images/icons/book.png'"
-              mode="aspectFit"
+            <wd-icon
+              :name="hasTask ? 'check-circle' : 'book'"
+              size="52rpx"
+              color="#1b5e4b"
             />
           </view>
           <view v-if="!hasTask" class="badge-dot" />
@@ -128,19 +122,24 @@
       <!-- 空状态主行动：一个明确的去处，而不是并排的按钮 -->
       <view v-if="!hasTask" class="cta" @tap="goQuiz">
         <view class="cta-icon">
-          <image class="cta-img" src="/static/images/icons/ear.png" mode="aspectFit" />
+          <wd-icon name="headset" size="40rpx" color="#1b5e4b" />
         </view>
         <view class="cta-main">
           <text class="cta-title">做 10 题听音辨词</text>
           <text class="cta-sub">用学过的词测一遍，答错自动进复习</text>
         </view>
-        <text class="cta-arrow">›</text>
+        <wd-icon
+          class="cta-arrow"
+          name="right"
+          size="32rpx"
+          color="rgba(255, 255, 255, 0.55)"
+        />
       </view>
 
       <view class="tiles">
         <view v-if="hasTask" class="tile" @tap="goQuiz">
           <view class="tile-icon">
-            <image class="tile-img" src="/static/images/icons/ear.png" mode="aspectFit" />
+            <wd-icon name="headset" size="32rpx" color="#1b5e4b" />
           </view>
           <view class="tile-main">
             <text class="tile-title">做 10 题</text>
@@ -149,7 +148,7 @@
         </view>
         <view v-if="source === 'plan'" class="tile" @tap="refill">
           <view class="tile-icon">
-            <image class="tile-img" src="/static/images/icons/book.png" mode="aspectFit" />
+            <wd-icon name="book" size="32rpx" color="#1b5e4b" />
           </view>
           <view class="tile-main">
             <text class="tile-title">再学 20 个</text>
@@ -158,7 +157,7 @@
         </view>
         <button class="tile tile-share" open-type="share">
           <view class="tile-icon">
-            <image class="tile-img" src="/static/images/icons/share.png" mode="aspectFit" />
+            <wd-icon name="share-alt" size="32rpx" color="#1b5e4b" />
           </view>
           <view class="tile-main">
             <text class="tile-title">分享成果</text>
@@ -197,7 +196,6 @@ import {
   warmupAudio
 } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
-import { destroyPhoneme, playPhoneme, stopPhoneme } from '@/utils/phonemeAudio'
 import { formatDuration, normalizePhon, splitMeaning } from '@/utils/word'
 
 /** 本轮词单从哪来：今日计划 / 只复习到期词 / 错词本 */
@@ -364,16 +362,6 @@ function speak() {
   void playCurrent()
 }
 
-/** 听一下提示里的这个弱音本身怎么发 */
-function listenWeak() {
-  const tip = weakTip.value
-  if (!tip) return
-  stopWord()
-  playPhoneme(tip.sym).catch((err: Error) =>
-    uni.showToast({ title: err?.message || '音频没播出来', icon: 'none' })
-  )
-}
-
 function cycleRate() {
   const next = cycleAudioRate()
   uni.showToast({ title: `语速 ${rateLabel(next)}`, icon: 'none' })
@@ -488,15 +476,12 @@ onShareTimeline(() => ({
 
 onHide(() => {
   stopWord()
-  stopPhoneme()
   flushProgress()
   flushStats()
 })
 onUnload(() => {
   stopWord()
-  stopPhoneme()
   destroyAudio()
-  destroyPhoneme()
   flushProgress()
   flushStats()
 })
@@ -639,8 +624,7 @@ onUnload(() => {
   color: #8a9298;
 }
 .speaker {
-  width: 32rpx;
-  height: 32rpx;
+  flex-shrink: 0;
 }
 
 .audio-row {
@@ -687,12 +671,6 @@ onUnload(() => {
   font-size: 22rpx;
   line-height: 1.55;
   color: #8a6a2a;
-}
-.phon-tip-play {
-  width: 40rpx;
-  height: 40rpx;
-  flex-shrink: 0;
-  align-self: center;
 }
 
 .meaning {
@@ -828,10 +806,6 @@ onUnload(() => {
 .badge-core.ok {
   background: #eef3f1;
 }
-.badge-icon {
-  width: 52rpx;
-  height: 52rpx;
-}
 .badge-dot {
   position: absolute;
   right: 16rpx;
@@ -926,10 +900,6 @@ onUnload(() => {
   align-items: center;
   justify-content: center;
 }
-.cta-img {
-  width: 40rpx;
-  height: 40rpx;
-}
 .cta-main {
   flex: 1;
   display: flex;
@@ -949,9 +919,6 @@ onUnload(() => {
 .cta-arrow {
   flex-shrink: 0;
   padding-right: 4rpx;
-  font-size: 40rpx;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.55);
 }
 
 /* 次级操作：两列小卡，落单时自动占满一行 */
@@ -1010,10 +977,6 @@ onUnload(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.tile-img {
-  width: 32rpx;
-  height: 32rpx;
 }
 .tile-title {
   font-size: 26rpx;

@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import words from '@/data/words.json'
 import { PHONEMES, PHONEME_COUNT, phonemeOf } from '@/data/phonemes'
 import { PHONEME_HITS, PHONEME_WORDS } from '@/data/phonemeWords'
-import { PHONEME_AUDIO, phonemeAudioPath } from '@/data/phonemeAudio'
 import { normalizePhon, PHONEME_LIST, tokenize } from '../scripts/normalize-phon.mjs'
 
 type Row = [string, string, string, number, string, number]
@@ -142,6 +141,33 @@ describe('音标元数据', () => {
       expect(p.chinese.length).toBeGreaterThan(0)
       expect(p.mouth.length).toBeGreaterThan(0)
     })
+  })
+
+  it('中文谐音是宫格用的短标签，必须是能读出声的字', () => {
+    PHONEMES.forEach((p) => {
+      expect(p.chinese.length, `${p.sym} 的中文谐音太长`).toBeLessThanOrEqual(8)
+      expect(p.chinese.startsWith('（'), `${p.sym} 别只用括号描述`).toBe(false)
+      expect(/[\u4e00-\u9fa5]/.test(p.chinese), `${p.sym} 要给一个汉字谐音`).toBe(true)
+      expect(/[。；、]/.test(p.chinese), `${p.sym} 中文谐音里不要带句读`).toBe(false)
+    })
+  })
+
+  it('半元音和中文没有的音，不能借用带元音的字', () => {
+    // /w/ 写成「哇」会被读成 w-a，/j/ 写成「耶」会被读成 j-e
+    expect(phonemeOf('w')?.chinese).toBe('乌（开头）')
+    expect(phonemeOf('j')?.chinese).toBe('衣（开头）')
+    // 中文没有 v，谐音只能借 f 的「夫」，靠括号说明咬唇和浊
+    expect(phonemeOf('v')?.chinese).toBe('夫（咬唇，浊）')
+    // 中文 z 是 ts，用「兹」会把浊擦音读成塞擦音
+    expect(phonemeOf('z')?.chinese).toBe('丝（浊）')
+    // θ / ð 共用「丝」的参照，靠括号区分咬舌和清浊
+    expect(phonemeOf('θ')?.chinese).toBe('丝（咬舌，清）')
+    expect(phonemeOf('ð')?.chinese).toBe('丝（咬舌，浊）')
+    // r 借「日」的舌位，但要求不摩擦
+    expect(phonemeOf('r')?.chinese).toBe('日（卷舌，轻）')
+    // tr/dr 不是中文的卷舌音，只是 t/d 与 r 连发
+    expect(phonemeOf('tr')?.chinese).toBe('t+r 连发')
+    expect(phonemeOf('dr')?.chinese).toBe('d+r 连发')
   })
 
   it('清浊配对指向的符号真实存在', () => {
@@ -330,31 +356,18 @@ describe('薄弱音反哺', () => {
   })
 })
 
-describe('音素单音音频', () => {
-  it('48 个音素都有对应的音频文件', () => {
-    for (const p of PHONEMES) {
-      expect(PHONEME_AUDIO[p.sym], `${p.sym} 缺音频映射`).toBeTruthy()
-    }
-    expect(Object.keys(PHONEME_AUDIO)).toHaveLength(PHONEME_COUNT)
-  })
-
-  it('文件都在 src/static/phonemes 下，且是能播的 mp3', () => {
-    for (const p of PHONEMES) {
-      const rel = PHONEME_AUDIO[p.sym]
-      const file = join(process.cwd(), 'src', 'static', 'phonemes', `${rel}.mp3`)
-      expect(existsSync(file), `${p.sym} 的 ${rel}.mp3 不存在`).toBe(true)
-      const buf = readFileSync(file)
-      // 单音都很短，1KB ~ 20KB 之间；空文件或没编码成功要拦下
-      expect(buf.length).toBeGreaterThan(600)
-      expect(buf.length).toBeLessThan(20000)
-      // mp3 帧同步字（ID3 头或 0xFF 开头）
-      const head = buf.subarray(0, 3).toString('latin1')
-      expect(head === 'ID3' || buf[0] === 0xff, `${rel}.mp3 不是 mp3`).toBe(true)
-    }
-  })
-
-  it('路径拼成 /static/phonemes/xxx.mp3，未知音素返回 null', () => {
-    expect(phonemeAudioPath('θ')).toBe('/static/phonemes/th-voiceless.mp3')
-    expect(phonemeAudioPath('不存在的音')).toBeNull()
+describe('音标馆的试听入口', () => {
+  it('每个音素的首个例词都有音频，详情页的「听 xxx」才响得出来', () => {
+    // 音标本身不配音（合成单音会带偏），所以「听」只能听例词：
+    // 只要某个音素在 4450 词里一条都没有，它的详情页就没有任何可听的入口。
+    const byFile = new Map(ROWS.map((row) => [row[4], row]))
+    PHONEMES.forEach((p) => {
+      const first = (PHONEME_WORDS[p.sym] ?? [])[0]
+      expect(first, `${p.sym} 没有例词，详情页就没有试听入口`).toBeTruthy()
+      const row = byFile.get(first)
+      expect(row, `${p.sym} 的首个例词 ${first} 不在词库`).toBeTruthy()
+      const file = join(process.cwd(), 'src', `audio-${row?.[5]}`, 'static', 'audio', first)
+      expect(existsSync(file), `${p.sym} 的试听词 ${first} 没有音频文件`).toBe(true)
+    })
   })
 })

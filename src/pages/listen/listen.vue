@@ -1,7 +1,7 @@
 <template>
   <view class="page">
     <view v-if="!total" class="empty">
-      <image class="empty-emoji" src="/static/images/icons/ear.png" mode="aspectFit" />
+      <wd-icon name="headset" size="84rpx" color="#1b5e4b" />
       <text class="empty-title">今天还没有要听的词</text>
       <text class="empty-sub">先去学几个词，或者等复习词到期再来</text>
       <view class="btn primary" @tap="goStudy">去学习</view>
@@ -425,10 +425,6 @@ onUnload(() => {
   justify-content: center;
   gap: 18rpx;
   padding: 0 64rpx 120rpx;
-}
-.empty-emoji {
-  width: 84rpx;
-  height: 84rpx;
 }
 .empty-title {
   font-size: 36rpx;

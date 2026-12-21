@@ -54,13 +54,6 @@
           </view>
         </view>
       </view>
-
-      <view class="tips">
-        <text class="tip-line">「听单音」是这个音本身的发音，「例词」才是真人在词里的读法</text>
-        <text class="tip-line">/b/ /d/ /g/ /dʒ/ 这类浊爆破音单独读会带一点很轻的 ə，放进词里就没有了</text>
-        <text class="tip-line">标记「学会了」只记录音标进度，不改变背单词的复习安排</text>
-        <text class="tip-line">例词都来自本机词库，点一下就读，不用联网</text>
-      </view>
     </view>
 
     <!-- 音标详情 -->
@@ -70,18 +63,12 @@
           <view class="d-sym-wrap">
             <view class="d-sym-line">
               <text class="d-sym">/{{ active.sym }}/</text>
-              <view
-                class="d-listen"
-                :class="{ playing: playingSym === active.sym }"
-                @tap="listen(active.sym)"
-              >
-                <image class="d-listen-icon" src="/static/images/icons/play.png" mode="aspectFit" />
-                <text class="d-listen-text">{{ playingSym === active.sym ? '播放中' : '听单音' }}</text>
-              </view>
             </view>
             <text class="d-cn">{{ active.chinese }}</text>
           </view>
-          <view class="d-close" @tap="detailOpen = false">✕</view>
+          <view class="d-close" @tap="detailOpen = false">
+            <wd-icon name="close" size="24rpx" color="#8a9298" />
+          </view>
         </view>
 
         <view class="d-mouth">
@@ -124,13 +111,14 @@
               v-for="row in wordsOf(active.sym)"
               :key="row[4]"
               class="word-item"
+              :class="{ playing: playingId === row[4] }"
               @tap="speak(row)"
             >
               <view class="word-main">
                 <text class="word-text">{{ row[0] }}</text>
                 <text class="word-phon">/{{ normalizePhon(row[1]) }}/</text>
               </view>
-              <image class="word-play" src="/static/images/icons/play.png" mode="aspectFit" />
+              <wd-icon class="word-play" name="play-circle" size="40rpx" color="#1b5e4b" />
             </view>
             <text v-if="!wordsOf(active.sym).length" class="word-empty"
               >词库里暂时没有含这个音的词</text
@@ -153,7 +141,6 @@ import { PHONEME_COUNT, PHONEME_GROUPS, PHONEMES, type Phoneme, type PhonemeGrou
 import { flushPhonetic, hitsOf, isLearned, learnedCount, markLearned, weakTop, wordsOf } from '@/composables/usePhonetic'
 import { destroyAudio, playWord, stopWord } from '@/utils/audio'
 import type { WordRow } from '@/utils/audio'
-import { destroyPhoneme, playPhoneme, stopPhoneme } from '@/utils/phonemeAudio'
 import { normalizePhon } from '@/utils/word'
 
 const total = PHONEME_COUNT
@@ -170,8 +157,6 @@ function groupOf(key: PhonemeGroup): Phoneme[] {
 }
 
 function open(p: Phoneme) {
-  stopPhoneme()
-  playingSym.value = ''
   active.value = p
   detailOpen.value = true
 }
@@ -181,33 +166,22 @@ function openSym(sym?: string) {
   if (!sym) return
   const next = PHONEMES.find((p) => p.sym === sym)
   if (next) {
-    stopPhoneme()
-    playingSym.value = ''
     active.value = next
   }
 }
 
-/** 正在播单音的音素，用来给按钮一个播放中的状态 */
-const playingSym = ref('')
-
-/** 听这个音本身的发音（主包里的 48 个 mp3） */
-function listen(sym: string) {
-  stopWord()
-  playingSym.value = sym
-  const done = () => {
-    if (playingSym.value === sym) playingSym.value = ''
-  }
-  playPhoneme(sym).then(done, (err: Error) => {
-    done()
-    uni.showToast({ title: err?.message || '音频没播出来', icon: 'none' })
-  })
-}
+/** 正在播的例词（row[4] 是音频文件名，唯一），用来给例词行一个播放中的状态 */
+const playingId = ref('')
 
 function speak(row: WordRow) {
-  stopPhoneme()
-  void playWord(row).catch((err: Error) =>
+  playingId.value = row[4]
+  const done = () => {
+    if (playingId.value === row[4]) playingId.value = ''
+  }
+  playWord(row).then(done, (err: Error) => {
+    done()
     uni.showToast({ title: err?.message || '音频没加载出来', icon: 'none' })
-  )
+  })
 }
 
 /** 练错过的音，一行显示完 */
@@ -243,15 +217,12 @@ onShareTimeline(() => ({
 
 onHide(() => {
   stopWord()
-  stopPhoneme()
   flushPhonetic()
 })
 
 onUnload(() => {
   stopWord()
-  stopPhoneme()
   destroyAudio()
-  destroyPhoneme()
   flushPhonetic()
 })
 </script>
@@ -442,18 +413,6 @@ onUnload(() => {
   background: #1b5e4b;
 }
 
-.tips {
-  padding: 4rpx 8rpx 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10rpx;
-}
-.tip-line {
-  font-size: 20rpx;
-  color: #a8aeb3;
-  line-height: 1.6;
-}
-
 /* 详情弹层 */
 .detail {
   background: #f6f5f1;
@@ -484,28 +443,7 @@ onUnload(() => {
   display: flex;
   align-items: center;
   gap: 18rpx;
-}
-.d-listen {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  padding: 8rpx 20rpx;
-  border-radius: 999rpx;
-  background: #eaf2ee;
-}
-.d-listen.playing {
-  background: #1b5e4b;
-}
-.d-listen-icon {
-  width: 26rpx;
-  height: 26rpx;
-}
-.d-listen-text {
-  font-size: 22rpx;
-  color: #1b5e4b;
-}
-.d-listen.playing .d-listen-text {
-  color: #fff;
+  min-width: 0;
 }
 .d-cn {
   font-size: 24rpx;
@@ -516,8 +454,6 @@ onUnload(() => {
   height: 56rpx;
   border-radius: 50%;
   background: #ece9e1;
-  color: #8a9298;
-  font-size: 24rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -633,6 +569,10 @@ onUnload(() => {
 .word-item:last-child {
   border-bottom: none;
 }
+.word-item.playing .word-text,
+.word-item.playing .word-phon {
+  color: #1b5e4b;
+}
 .word-main {
   flex: 1;
   min-width: 0;
@@ -650,8 +590,6 @@ onUnload(() => {
   color: #8a9298;
 }
 .word-play {
-  width: 40rpx;
-  height: 40rpx;
   flex-shrink: 0;
 }
 .word-empty {

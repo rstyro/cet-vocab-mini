@@ -33,101 +33,93 @@
     <!-- 学习计划 -->
     <view class="card list">
       <view class="item" @tap="pickMode">
-        <view class="icon">◐</view>
+        <view class="icon"><wd-icon name="settings" size="24rpx" /></view>
         <text class="item-text">学习模式</text>
         <text class="item-value">{{ view.modeName }}</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="pickDaily">
-        <view class="icon">◎</view>
+        <view class="icon"><wd-icon name="calendar-line" size="24rpx" /></view>
         <text class="item-text">每日新词</text>
         <text class="item-value">{{ view.dailyNew }} 个</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="openExamPicker">
-        <view class="icon">◷</view>
+        <view class="icon"><wd-icon name="clock-circle" size="24rpx" /></view>
         <text class="item-text">考试日期</text>
         <text class="item-value">{{ examValue }}</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="openStudy">
-        <view class="icon">▶</view>
+        <view class="icon"><wd-icon name="play-circle" size="24rpx" /></view>
         <text class="item-text">继续学习</text>
         <text class="item-value">待学 {{ view.newRemainingToday }}</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="goPhonetic">
-        <view class="icon">◈</view>
+        <view class="icon"><wd-icon name="sound" size="24rpx" /></view>
         <text class="item-text">音标馆</text>
         <text class="item-value">已学 {{ phonemeProgress }}</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
     </view>
 
     <!-- 错词与备份 -->
     <view class="card list">
       <view class="item" @tap="goWrong">
-        <view class="icon">
-          <image class="icon-img" src="/static/images/icons/book.png" mode="aspectFit" />
-        </view>
+        <view class="icon"><wd-icon name="book" size="28rpx" /></view>
         <text class="item-text">错词本</text>
         <text class="item-value">{{ wrongN }} 个词</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="doExport">
-        <view class="icon">⬆</view>
+        <view class="icon"><wd-icon name="upload" size="24rpx" /></view>
         <text class="item-text">导出到聊天</text>
         <text class="item-value">发到自己的微信</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="doImport">
-        <view class="icon">⬇</view>
+        <view class="icon"><wd-icon name="download" size="24rpx" /></view>
         <text class="item-text">从聊天恢复</text>
         <text class="item-value">选备份文件</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view v-if="localBackup" class="item" @tap="doRestoreLocal">
-        <view class="icon">
-          <image class="icon-img" src="/static/images/icons/review.png" mode="aspectFit" />
-        </view>
+        <view class="icon"><wd-icon name="refresh" size="28rpx" /></view>
         <text class="item-text">从本机备份恢复</text>
         <text class="item-value">{{ localBackupText }}</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
     </view>
 
     <!-- 分享 -->
     <view class="card list">
       <view class="item" @tap="goShareCard">
-        <view class="icon">
-          <image class="icon-img" src="/static/images/icons/image.png" mode="aspectFit" />
-        </view>
+        <view class="icon"><wd-icon name="image" size="28rpx" /></view>
         <text class="item-text">分享卡片</text>
         <text class="item-value">打卡 / 单词卡片</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <button class="item item-btn" open-type="share">
-        <view class="icon">
-          <image class="icon-img" src="/static/images/icons/share.png" mode="aspectFit" />
-        </view>
+        <view class="icon"><wd-icon name="share-alt" size="28rpx" /></view>
         <text class="item-text">分享给好友</text>
         <text class="item-value">连续 {{ stats.streak }} 天</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </button>
     </view>
 
     <!-- 其他 -->
     <view class="card list">
       <view class="item" @tap="confirmReset">
-        <view class="icon warn">↺</view>
+        <view class="icon warn"><wd-icon name="delete" size="24rpx" /></view>
         <text class="item-text">清空学习记录</text>
-        <text class="arrow">›</text>
+        <wd-icon class="arrow" name="right" size="28rpx" />
       </view>
       <view class="item" @tap="aboutOpen = !aboutOpen">
-        <view class="icon">i</view>
+        <view class="icon"><wd-icon name="info" size="24rpx" /></view>
         <text class="item-text">关于词库与复习规则</text>
         <text class="item-value">{{ aboutOpen ? '收起' : '展开' }}</text>
-        <text class="arrow" :class="{ open: aboutOpen }">›</text>
+        <wd-icon class="arrow" :class="{ open: aboutOpen }" name="right" size="28rpx" />
       </view>
     </view>
 
@@ -662,7 +654,6 @@ onShow(() => {
   border-radius: 50%;
   background: #eaf2ee;
   color: #1b5e4b;
-  font-size: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -671,10 +662,7 @@ onShow(() => {
   background: #fbeeec;
   color: #c0392b;
 }
-.icon-img {
-  width: 28rpx;
-  height: 28rpx;
-}
+
 .item-text {
   flex: 1;
   font-size: 28rpx;
@@ -685,7 +673,6 @@ onShow(() => {
   color: #8a9298;
 }
 .arrow {
-  font-size: 32rpx;
   color: #c7ccd1;
   transition: transform 0.2s;
 }
